@@ -107,6 +107,16 @@ class TestAktualisieren(unittest.TestCase):
             self.assertIn("rtp_hinweis", p)
 
 
+class TestStake(unittest.TestCase):
+    def test_stake_nur_ueber_domains_nie_ueber_namensfragment(self):
+        cfg = w.PROVIDERS["stake"]
+        self.assertEqual(cfg["namen"], [])
+        passend = {"betreiber": "Beispiel GmbH", "domains": ["stake.com"], "erlaubnisarten": [], "daten": []}
+        fremd = {"betreiber": "Mistake Games GmbH", "domains": ["mistake-games.de"], "erlaubnisarten": [], "daten": []}
+        self.assertTrue(w._passt(passend, cfg))
+        self.assertFalse(w._passt(fremd, cfg))
+
+
 class TestSchreiben(unittest.TestCase):
     def test_nur_zeitstempel_aenderung_schreibt_nicht(self):
         e = w.parse_whitelist(FIXTURE)

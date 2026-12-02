@@ -44,6 +44,8 @@ PROVIDERS: Dict[str, Dict] = {
     "betano": {"name": "Betano", "domains": ["betano.de"], "namen": []},
     "n1": {"name": "N1 Casino", "domains": [], "namen": [r"\bN1\b"]},
     "stargames": {"name": "Stargames", "domains": ["stargames.de"], "namen": []},
+    # Marke Stake: Betreiber hier nicht belegt, deshalb nur Domains der Marke (kein Namens-Treffer auf "Stake" im Betreibernamen).
+    "stake": {"name": "Stake", "domains": ["stake.com", "stake.bet", "stake.eu"], "namen": []},
 }
 
 _RTP_HINWEIS = ("Kein veroeffentlichter Betreiber-RTP in den verwendeten Quellen. RTP je Spiel in der "
