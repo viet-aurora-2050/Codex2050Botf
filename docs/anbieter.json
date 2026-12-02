@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "abgerufen": "2026-12-01",
+  "abgerufen": "2026-12-02",
   "_hinweis": "Anbieter-Profile aus oeffentlich abrufbaren Primaerquellen (GGL-Whitelist, Betreiberseite). Stand = Abrufdatum; Angaben koennen sich aendern - vor Entscheidungen erneut pruefen. Keine Vorhersage, keine Anbieter-API.",
   "anbieter": {
     "jackpotpirat": {
@@ -90,7 +90,7 @@
         }
       ],
       "whitelist": {
-        "abgerufen": "2026-12-01T23:42:05Z",
+        "abgerufen": "2026-12-02T04:22:49Z",
         "gefunden": true,
         "eintraege": [
           {
@@ -146,7 +146,7 @@
         }
       ],
       "whitelist": {
-        "abgerufen": "2026-12-01T23:42:05Z",
+        "abgerufen": "2026-12-02T04:22:49Z",
         "gefunden": true,
         "eintraege": [
           {
@@ -200,7 +200,7 @@
         }
       ],
       "whitelist": {
-        "abgerufen": "2026-12-01T23:42:05Z",
+        "abgerufen": "2026-12-02T04:22:49Z",
         "gefunden": true,
         "eintraege": [
           {
@@ -233,7 +233,7 @@
         }
       ],
       "whitelist": {
-        "abgerufen": "2026-12-01T23:42:05Z",
+        "abgerufen": "2026-12-02T04:22:49Z",
         "gefunden": false,
         "eintraege": [],
         "hinweis": "Kein Eintrag in der GGL-Whitelist gefunden (Stand Abruf) – keine deutsche Erlaubnis bekannt. Keine juristische Bewertung; selbst pruefen."
@@ -250,7 +250,7 @@
         }
       ],
       "whitelist": {
-        "abgerufen": "2026-12-01T23:42:05Z",
+        "abgerufen": "2026-12-02T04:22:49Z",
         "gefunden": true,
         "eintraege": [
           {
@@ -269,6 +269,23 @@
         ],
         "hinweis": "Eintrag in der GGL-Whitelist gefunden."
       }
+    },
+    "stake": {
+      "name": "Stake",
+      "rtp_hinweis": "Kein veroeffentlichter Betreiber-RTP in den verwendeten Quellen. RTP je Spiel in der Spielinfo bzw. im Tab SPIELE (Studio-Standardwerte) pruefen; kann abweichen.",
+      "quellen": [
+        {
+          "titel": "GGL – Whitelist (Übersicht erlaubter Anbieter)",
+          "url": "https://www.gluecksspiel-behoerde.de/de/whitelist",
+          "art": "primaer"
+        }
+      ],
+      "whitelist": {
+        "abgerufen": "2026-12-02T04:22:49Z",
+        "gefunden": false,
+        "eintraege": [],
+        "hinweis": "Kein Eintrag in der GGL-Whitelist gefunden (Stand Abruf) – keine deutsche Erlaubnis bekannt. Keine juristische Bewertung; selbst pruefen."
+      }
     }
   },
   "whitelist_quelle": "https://www.gluecksspiel-behoerde.de/de/whitelist",
@@ -278,6 +295,7 @@
     "betano": "betano.de antwortete mit HTTP 403 (Schutzseite) – nicht lesbar.",
     "n1": "n1casino.com antwortete mit HTTP 403 (Bot-Schutz) – nicht lesbar.",
     "stargames": "stargames.de liefert nur eine JavaScript-Hülle ohne lesbare Inhalte; private Schnittstellen werden nicht erraten.",
+    "stake": "stake.com, stake.bet und stake.eu antworteten mit HTTP 403 (Schutzseite) – nicht lesbar, nicht umgangen. Betreiber und Lizenz sind hier nicht belegt; massgeblich ist nur der Abgleich mit der GGL-Whitelist.",
     "folge": "Limits/Studios aus der Betreiberseite für diese Anbieter nicht übernommen."
   },
   "regulatorischer_rahmen": {
@@ -291,7 +309,7 @@
     "cooldown_nach_min": 60,
     "cooldown_pause_min": 5,
     "autoplay_verboten": true,
-    "abgerufen": "2026-10-07T06:36:00Z",
+    "abgerufen": "2026-12-02T04:22:52Z",
     "gilt_fuer": "Inhaber einer deutschen Erlaubnis für virtuelle Automatenspiele (GlüStV 2021, GGL) – gesetzlicher Rahmen, nicht anbieterspezifisch",
     "fehlend": [],
     "quellen": [

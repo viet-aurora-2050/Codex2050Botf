@@ -79,6 +79,8 @@ KONFIG: Dict[str, Dict] = {
                "seiten": [{"id": "start", "titel": "Startseite", "url": "https://www.betano.de/", "rolle": "start"}]},
     "n1": {"name": "N1 Casino", "host": "n1casino.com",
            "seiten": [{"id": "start", "titel": "Startseite", "url": "https://n1casino.com/", "rolle": "start"}]},
+    "stake": {"name": "Stake", "host": "stake.com",
+              "seiten": [{"id": "start", "titel": "Startseite", "url": "https://stake.com/", "rolle": "start"}]},
     "stargames": {"name": "Stargames", "host": "www.stargames.de",
                   "seiten": [{"id": "start", "titel": "Startseite", "url": "https://www.stargames.de/", "rolle": "start"}]},
 }
