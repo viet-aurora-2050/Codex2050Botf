@@ -56,7 +56,7 @@
  <select id="sanb">
   <option value="tipico">Tipico Games</option><option value="betano">Betano</option>
   <option value="n1">N1 Casino</option><option value="stargames">Stargames</option>
-  <option value="jackpotpirat">Jackpotpirat</option>
+  <option value="jackpotpirat">Jackpotpirat</option><option value="stake">Stake</option>
   <option value="generisch">Generischer Slot</option></select>
  <label>Einsatz/Spin (€)</label><input id="seinsatz" type="number" value="1" step="0.1">
  <button class="go" onclick="sancho()">∆ Signal jetzt neu lesen</button>
@@ -76,7 +76,7 @@ function num(v){v=(''+v).replace('%','').replace('€','').replace(',','.').trim
 function einzVal(id){return document.getElementById(id).value;}
 
 // ---------- SANCHO (eigenständig — Logik identisch zur bisherigen In-App-Version) ----------
-const RTP={tipico:.955,betano:.955,n1:.96,stargames:.955,jackpotpirat:.955,generisch:.95};
+const RTP={tipico:.955,betano:.955,n1:.96,stargames:.955,jackpotpirat:.955,stake:.955,generisch:.95};
 const SMONO=[
  "Du willst den Rhythmus. Ich zeige ihn dir – und dann zeige ich dir, dass er luegt.",
  "Der Wuerfel hat kein Gedaechtnis. Der naechste Spin kennt den letzten nicht.",
