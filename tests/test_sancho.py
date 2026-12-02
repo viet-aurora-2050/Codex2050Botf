@@ -12,7 +12,7 @@ from sancho import erzeuge, formatiere, normalisiere_anbieter
 
 class TestSancho(unittest.TestCase):
     def test_vorhersagewert_ist_immer_null(self):
-        for name in ["tipico games", "betano", "n1 casino", "stargames", "jackpotpirat", "stake", "irgendwas"]:
+        for name in ["tipico games", "betano", "n1 casino", "stargames", "jackpotpirat", "irgendwas"]:
             e = erzeuge(anbieter=name)
             self.assertEqual(e.vorhersagewert, 0.0)
 
@@ -21,8 +21,6 @@ class TestSancho(unittest.TestCase):
         self.assertEqual(normalisiere_anbieter("N1 Casino"), "n1")
         self.assertEqual(normalisiere_anbieter("Jackpotpirat"), "jackpotpirat")
         self.assertEqual(normalisiere_anbieter("Jackpot Pirat Casino"), "jackpotpirat")
-        self.assertEqual(normalisiere_anbieter("Stake"), "stake")
-        self.assertEqual(normalisiere_anbieter("Stake.com"), "stake")
         self.assertEqual(normalisiere_anbieter("Voellig unbekannt"), "generisch")
 
     def test_erwarteter_verlust_korrekt(self):

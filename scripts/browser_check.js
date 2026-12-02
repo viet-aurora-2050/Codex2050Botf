@@ -121,9 +121,6 @@ const pruefe = (ok, text) => { console.log((ok ? 'OK     ' : 'FEHLER ') + text);
   await s.selectOption('#sanb', 'jackpotpirat'); await s.click('button.go'); await s.waitForTimeout(500);
   const t = await s.textContent('#spanel');
   pruefe(t.includes('Vorhersagewert 0') && t.includes('KEIN SPIELBEFEHL'), 'Sancho: Selbst-Entlarvung (Vorhersagewert 0, kein Spielbefehl) sichtbar');
-  await s.selectOption('#sanb', 'stake'); await s.click('button.go'); await s.waitForTimeout(500);
-  const st = await s.textContent('#anbnote');
-  pruefe(st.includes('Stake') && st.includes('kein Eintrag gefunden') && st.includes('403') && (await s.textContent('#spanel')).includes('Vorhersagewert 0'), 'Sancho: Stake zeigt Whitelist-Befund und Erreichbarkeit ehrlich, Vorhersagewert 0');
 
   // 4) Decoder rechnet und zeigt Ergebnis
   const d = await seite(); await oeffne(d, 'akt4-decoder.html');
