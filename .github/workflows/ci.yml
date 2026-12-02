@@ -33,6 +33,13 @@ jobs:
         run: ruff check .
       - name: Tests (Dashboard/Bot/RPC laufen mit echten Paketen)
         run: python -m unittest discover -s tests -v
+      - name: Mini-Repo-ZIP bauen (scripts/build_mini_repo.py)
+        run: python scripts/build_mini_repo.py dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KI_Taktik_GitHub_Repo_v2
+          path: dist/KI_Taktik_GitHub_Repo_v2.zip
+          retention-days: 14
 
   frontend:
     name: Frontend (JS-Syntax + JSON)
@@ -47,6 +54,20 @@ jobs:
         with:
           node-version: "20"
       - run: python scripts/check_frontend.py
+
+  browser:
+    name: Browser (echte Seiten in Chromium)
+    runs-on: ubuntu-24.04          # ubuntu-latest ist inzwischen 26.04: Playwright 1.56.1 unterstuetzt es nicht
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Playwright + Chromium
+        run: npm install --no-save playwright@1.56.1 && npx playwright install --with-deps chromium
+      - name: Tabs, Barrierefreiheit, Simulation friert die Oberfläche nicht ein, Sancho, Decoder
+        run: node scripts/browser_check.js
 
   audit:
     name: Abhängigkeiten auf bekannte Schwachstellen prüfen
