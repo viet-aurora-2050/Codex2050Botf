@@ -20,7 +20,8 @@
  section{display:none}section.on{display:block;animation:fade .3s}
  @keyframes fade{from{opacity:0}to{opacity:1}}
  label{display:block;color:#7f9bcb;font-size:12px;margin:10px 0 3px}
- input,select{width:100%;background:#0a1738;color:#cfe3ff;border:1px solid #1e3d7a;border-radius:8px;padding:10px;font:inherit}
+ input,select,textarea{width:100%;background:#0a1738;color:#cfe3ff;border:1px solid #1e3d7a;border-radius:8px;padding:10px;font:inherit}
+ textarea{background:#0a1738;color:#cfe3ff;border:1px solid #1e3d7a;border-radius:8px;padding:10px;font:inherit;resize:vertical}
  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
  button.go{margin-top:14px;background:#123a7a;color:#dfeaff;border:1px solid #2a5bb5;border-radius:8px;padding:11px 18px;cursor:pointer;font:inherit;width:100%}
  button.go:hover{background:#1a4c9c}
@@ -53,7 +54,17 @@
  #boot small{color:#3f5c94}
  :focus-visible{outline:2px solid #8fdcff;outline-offset:2px}
  button:disabled{opacity:.55;cursor:progress}
+ [hidden]{display:none!important}
  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+ .ruhigbtn{background:transparent;color:#9db8ea;border:1px solid #1e3d7a;border-radius:8px;padding:6px 10px;font:inherit;font-size:12px;cursor:pointer;margin:0 0 12px}
+ .ruhigbtn[aria-pressed="true"]{background:#1a2438;color:#dfe6f5;border-color:#3b4a6b}
+ body.ruhig{background:#03071a;color:#bcd0f0}
+ body.ruhig #d1-vhs,body.ruhig #boot,body.ruhig .livedot{display:none}
+ body.ruhig *{animation:none!important;transition:none!important;text-shadow:none!important;box-shadow:none!important}
+ body.ruhig h1{color:#cfe0ff}body.ruhig .tag{letter-spacing:.12em;color:#8aa4d6}
+ body.ruhig nav{background:#03071a}
+ body.ruhig .disc{background:#071230;border-color:#1e3d7a;color:#bcd0f0}
+ body.ruhig .stop{color:#ffc7d1}body.ruhig .warn{color:#f2d9a8}
  @media (prefers-reduced-motion:reduce){#boot{display:none}section.on{animation:none}.livedot{animation:none}.bar{transition:none}}
 </style></head><body>
 <noscript><div class="disc" style="margin:16px">Diese App rechnet im Browser und braucht JavaScript. Ohne JavaScript steht nichts zur Verfügung.</div></noscript>
@@ -62,19 +73,76 @@
 <div class="wrap">
  <div class="tag" id="clock">∆1 // SESSION INITIALISIERT</div>
  <h1>CODEX 2050 — ∆1</h1>
+ <button class="ruhigbtn" id="ruhigbtn" aria-pressed="false" onclick="ruhig()">Ruhiger Modus: aus</button>
  <nav role="tablist" aria-label="Bereiche">
    <button role="tab" id="tab_spiele" aria-controls="spiele" aria-selected="true" data-t="spiele" class="on">SPIELE</button>
+   <button role="tab" id="tab_agb" aria-controls="agb" aria-selected="false" data-t="agb">AGB-SCAN</button>
    <button role="tab" id="tab_mobile" aria-controls="mobile" aria-selected="false" data-t="mobile">MOBILE</button>
    <button role="tab" id="tab_multiplier" aria-controls="multiplier" aria-selected="false" data-t="multiplier">MULTIPLIER</button>
    <button role="tab" id="tab_quellen" aria-controls="quellen" aria-selected="false" data-t="quellen">QUELLEN</button>
    <button role="tab" id="tab_anzeige" aria-controls="anzeige" aria-selected="false" data-t="anzeige">ANZEIGE</button>
    <button role="tab" id="tab_gewinner" aria-controls="gewinner" aria-selected="false" data-t="gewinner">GEWINNER</button>
    <button role="tab" id="tab_signal" aria-controls="signal" aria-selected="false" data-t="signal">AKT 4</button>
+   <button role="tab" id="tab_profil" aria-controls="profil" aria-selected="false" data-t="profil">PROFIL</button>
+   <button role="tab" id="tab_hilfe" aria-controls="hilfe" aria-selected="false" data-t="hilfe">SO GEHT'S</button>
    <button role="tab" id="tab_info" aria-controls="info" aria-selected="false" data-t="info">INFO</button>
  </nav>
 
  <a href="sancho.html" class="go" style="display:block;text-align:center;text-decoration:none;margin-bottom:18px">
   <span class="livedot" style="color:#dfeaff">●</span> SANCHOS SPIELPLATZ öffnen — eigenständiges Live-Modul →</a>
+
+ <!-- ===== PROFIL (ruhig, psychologisch + mathematisch) ===== -->
+ <section id="profil" role="tabpanel" aria-labelledby="tab_profil">
+  <div class="tag">PERSÖNLICHES RISIKOPROFIL · RUHIG · NUR DEINE ANGABEN</div>
+  <div class="disc">Rechnet aus deinen eigenen Angaben, was Spielen im Erwartungswert kostet, und passt die
+   <b>empfohlenen Grenzen</b> an deinen Selbst-Check an. Die Wahrscheinlichkeiten des Spiels ändert das nie.
+   Kein klinisches Screening, keine Diagnose, keine Vorhersage.</div>
+  <div class="grid">
+   <div><label for="pf_budget">Budget, dessen Verlust ich verkrafte (€)</label><input id="pf_budget" type="number" value="100" min="1" step="10"></div>
+   <div><label for="pf_einsatz">Einsatz pro Spin (€)</label><input id="pf_einsatz" type="number" value="1" min="0.01" step="0.1"></div>
+   <div><label for="pf_rtp">RTP (%)</label><input id="pf_rtp" type="number" value="96" min="50" max="100" step="0.1"></div>
+   <div><label for="pf_sph">Spins pro Stunde</label><input id="pf_sph" type="number" value="500" min="10" max="5000" step="10"></div>
+   <div><label for="pf_std">Stunden pro Woche</label><input id="pf_std" type="number" value="2" min="0" max="168" step="0.5"></div>
+   <div><label for="pf_min">Dauer einer Sitzung (Minuten)</label><input id="pf_min" type="number" value="60" min="1" max="600" step="5"></div>
+  </div>
+  <div class="tag" style="margin-top:16px">SELBST-CHECK (6 Fragen)</div>
+  <div class="grid">
+   <div><label for="pf_q0">1. Ich spiele länger oder mit mehr Geld, als ich mir vorgenommen hatte.</label><select id="pf_q0"><option value="0">nie</option><option value="1">selten</option><option value="2">oft</option><option value="3">fast immer</option></select></div>
+   <div><label for="pf_q1">2. Nach Verlusten erhöhe ich den Einsatz oder spiele weiter, um das Verlorene zurückzuholen.</label><select id="pf_q1"><option value="0">nie</option><option value="1">selten</option><option value="2">oft</option><option value="3">fast immer</option></select></div>
+   <div><label for="pf_q2">3. Ich spiele mit Geld, das ich eigentlich für anderes brauche.</label><select id="pf_q2"><option value="0">nie</option><option value="1">selten</option><option value="2">oft</option><option value="3">fast immer</option></select></div>
+   <div><label for="pf_q3">4. Ich glaube, nach vielen Verlusten in Folge ist ein Gewinn „fällig“.</label><select id="pf_q3"><option value="0">nie</option><option value="1">selten</option><option value="2">oft</option><option value="3">fast immer</option></select></div>
+   <div><label for="pf_q4">5. Ich spiele, um Stress, Langeweile oder schlechte Stimmung zu verdrängen.</label><select id="pf_q4"><option value="0">nie</option><option value="1">selten</option><option value="2">oft</option><option value="3">fast immer</option></select></div>
+   <div><label for="pf_q5">6. Ich verschweige anderen, wie viel oder wie oft ich spiele.</label><select id="pf_q5"><option value="0">nie</option><option value="1">selten</option><option value="2">oft</option><option value="3">fast immer</option></select></div>
+  </div>
+  <button class="go" onclick="profil()">Profil berechnen</button>
+  <pre id="pf_out" role="status" aria-live="polite"></pre>
+  <div class="foot">Faustregeln zur Selbstkontrolle, keine gemessenen Naturkonstanten. Risk of Ruin einer Sitzung
+   (mit Konfidenzintervall): Tab SPIELE oder Bot-Befehl <b>/profil</b>.</div>
+ </section>
+
+ <!-- ===== AGB-SCAN (offline, ohne KI) ===== -->
+ <section id="agb" role="tabpanel" aria-labelledby="tab_agb">
+  <div class="tag">AGB-SCAN · BONUSBEDINGUNGEN EINFÜGEN · OFFLINE, OHNE KI</div>
+  <div class="disc">Füge die Bonusbedingungen ein. Gefunden wird nur, was im Text steht, jeweils mit Beleg.
+   Was fehlt (z. B. RTP), steht getrennt als <b>Annahme</b>. Bei Widersprüchen gilt der für dich ungünstigere Wert.
+   Der Text bleibt auf deinem Gerät. Ein Scanner kann Formulierungen missverstehen – Belege am Original prüfen.</div>
+  <div class="tag" style="margin-top:14px">AGB-DATENBANK · ÖFFENTLICHE SEITEN · TÄGLICH AUTOMATISCH GEPRÜFT</div>
+  <div id="agbdb_status" role="status" aria-live="polite" class="tag" style="margin:6px 0"></div>
+  <label for="agbdb_anb">Anbieter</label><select id="agbdb_anb" onchange="agbdb_show()"></select>
+  <div class="panel" id="agbdb_card">… lade AGB-Datenbank …</div>
+  <button class="go" id="agbdb_rechnen" onclick="agbdb_rechne()" hidden>Willkommensbonus mit meinen Werten rechnen (Einzahlung, RTP, Einsatz unten)</button>
+  <div class="tag" style="margin-top:18px">ODER: EIGENEN TEXT EINFÜGEN</div>
+  <label for="agb_text">Bonusbedingungen (max. 20.000 Zeichen)</label>
+  <textarea id="agb_text" rows="8" maxlength="20000" placeholder="z. B. Bonus 100 % bis 200 €. Mindesteinzahlung 20 €. Umsatz 35x (Bonus + Einzahlung) innerhalb von 30 Tagen. Max. Einsatz 5 €."></textarea>
+  <div class="grid">
+   <div><label for="agb_einz">Deine Einzahlung (€, optional)</label><input id="agb_einz" type="number" min="0" step="1" inputmode="decimal"></div>
+   <div><label for="agb_rtp">RTP des Spiels (%, optional)</label><input id="agb_rtp" type="number" min="50" max="100" step="0.1" inputmode="decimal"></div>
+   <div><label for="agb_eins">Einsatz pro Spin (€, optional)</label><input id="agb_eins" type="number" min="0.01" step="0.1" inputmode="decimal"></div>
+  </div>
+  <button class="go" id="agb_go" onclick="agb_scan()">Bedingungen scannen und rechnen</button>
+  <pre id="agb_out" role="status" aria-live="polite"></pre>
+  <div class="foot">Gleiche Logik wie Bot-Befehl <b>/scan</b> und <code>python -m analyzer.scan</code>. Keine Spin-Vorhersage, keine Rechtsberatung.</div>
+ </section>
 
  <!-- ===== MOBILE (Connection Analytics) ===== -->
  <section id="mobile" role="tabpanel" aria-labelledby="tab_mobile">
@@ -222,6 +290,23 @@
  </section>
 
  <!-- ===== INFO ===== -->
+<!-- ===== SO GEHT'S ===== -->
+ <section id="hilfe" role="tabpanel" aria-labelledby="tab_hilfe">
+  <div class="tag">SO BENUTZT DU DIE SEITE</div>
+  <div class="panel">
+   <div class="l"><b>1 · SPIELE</b> – Anbieter und Spiel wählen, Budget, Einsatz und Anzahl Spins eintragen, „Spiel analysieren“ tippen. Du siehst erwarteten Verlust, Chance im Plus und Risiko, das Budget zu verlieren (mit Unsicherheitsbereich).</div>
+   <div class="l"><b>2 · AGB-SCAN</b> – Bonusbedingungen einfügen und scannen. Funde stehen mit Textbeleg da, Annahmen getrennt davon. Optional deine Einzahlung, den RTP und den Einsatz eintragen, dann rechnet die Seite genauer.</div>
+   <div class="l"><b>3 · PROFIL</b> – Budget, Einsatz und Spielzeit eintragen, die 6 Fragen beantworten. Du bekommst Verlust pro Stunde/Woche/Monat und Grenzen, die zu dir passen.</div>
+   <div class="l"><b>Ruhiger Modus</b> – der Knopf ganz oben schaltet Rauschen, Boot-Sequenz und Animationen ab. Die Mathematik bleibt gleich.</div>
+   <div class="l"><b>So liest du Ergebnisse</b> – <i>Gefunden</i> steht im Text. <i>Annahme</i> steht nicht im Text, prüfe sie selbst. <i>Risk of Ruin</i> ist die Chance, dass das Budget vor dem Ende aufgebraucht ist. RTP-Werte sind veröffentlichte Standardwerte und variieren je Betreiber und Version.</div>
+   <div class="l"><b>Bot und PC</b> – <code>/scan</code>, <code>/risiko</code>, <code>/profil</code>, <code>/bonus</code> im Telegram-Bot; <code>python -m analyzer.scan "&lt;Text&gt;"</code> am Rechner.</div>
+   <div class="truth" style="margin-top:8px">Der Erwartungswert bleibt negativ. Hier gibt es keine Spin-Vorhersage: Spins sind unabhängig.</div>
+   <div class="l" style="margin-top:12px"><b>Gespeicherte Eingaben</b> – Zahlen, Antworten und der zuletzt geöffnete Tab werden nur in diesem Browser gemerkt, nichts wird gesendet.</div>
+   <button class="go" onclick="eingaben_loeschen()">Gespeicherte Eingaben löschen</button>
+   <div id="hilfe_status" role="status" aria-live="polite" class="tag" style="margin-top:8px"></div>
+  </div>
+ </section>
+
  <section id="info" role="tabpanel" aria-labelledby="tab_info">
   <div class="tag">ÜBER ∆1 // CODEX 2050</div>
   <div class="panel">
@@ -233,6 +318,9 @@
    <div class="l"><b>ANZEIGE</b> — erzeugt aus der Mathematik eine sachliche Beschwerde/Anzeige an die GGL, fuer jeden Anbieter. Nur wahrheitsgemaesse Angaben; alles als Verdacht/Bitte um Pruefung. Keine Rechtsberatung.</div>
    <div class="l"><b>GEWINNER</b> — dokumentierte Faelle, die mit Mathematik legal gewannen (Thorp, MIT-Team, Garcia-Pelayo, Mandel, Selbee …) und Hausverbot bekamen. Mit Quelle und dem mathematischen Grund.</div>
    <div class="l"><b>SANCHOS SPIELPLATZ</b> — eigenständiges Live-Modul (<a href="sancho.html">→ öffnen</a>), losgelöst aus dem Haupt-Tab-Fluss. Zeigt den „Rhythmus" und entlarvt ihn sofort (RNG, Vorhersagewert 0).</div>
+   <div class="l"><b>AGB-SCAN</b> — Bonusbedingungen einfügen: Umsatzfaktor, Bonus, Frist, Limits mit Textbeleg, Annahmen getrennt, Rechnung mit Erwartungswert. Gleiche Logik wie Bot-Befehl /scan. Darüber die <b>AGB-Datenbank</b>: öffentliche Bonus-/AGB-Seiten, täglich automatisch gelesen (Quelle, Belege, Änderungsmonitor).</div>
+   <div class="l"><b>SO GEHT'S</b> — Kurzanleitung. Eingaben und der zuletzt geöffnete Tab werden nur in deinem Browser gemerkt (löschbar).</div>
+   <div class="l"><b>PROFIL</b> — ruhiges Risikoprofil aus deinen eigenen Angaben: erwarteter Verlust pro Stunde/Woche/Monat, Puffer in Einsätzen, Faustregeln je nach Selbst-Check. <b>Ruhiger Modus</b> (Knopf oben) schaltet VHS-Rauschen, Boot-Sequenz und Animationen ab.</div>
    <div class="l"><b>AKT 4</b> — das Finale als echtes Rätsel (Morse/Base64/ROT13/Uhrzeiten).</div>
    <div class="truth" style="margin-top:8px">Rein wissenschaftlich, mathematisch, neutral. Nur öffentliche Fakten, keine Vorhersage, keine personalisierte Bewertung.</div>
   </div>
@@ -248,10 +336,10 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('nav button').forEach(x=>{x.classList.remove('on');x.setAttribute('aria-selected','false');});
   b.setAttribute('aria-selected','true');
   document.querySelectorAll('section').forEach(x=>x.classList.remove('on'));
-  b.classList.add('on');document.getElementById(b.dataset.t).classList.add('on');
+  b.classList.add('on');document.getElementById(b.dataset.t).classList.add('on');tab_merken(b.dataset.t);
 });
 // ---------- Uhr / Lore-Zeitstempel ----------
-setInterval(()=>{const d=new Date();document.getElementById('clock').textContent=
+setInterval(()=>{if(document.body.classList.contains('ruhig'))return;const d=new Date();document.getElementById('clock').textContent=
   '∆1 // '+d.toLocaleTimeString('de-DE')+" — 'Was erinnert wird, existiert weiter.'";},1000);
 
 // ---------- Helfer (global) · Zahlen-Parser + Volatilitaets-Trefferrate ----------
@@ -362,8 +450,8 @@ function mobile(){
       return r.json().then(j=>({ok:r.ok,status:r.status,platLat:platLat,j:j})).catch(()=>({ok:r.ok,status:r.status,platLat:platLat,j:null}));
     }).then(res=>{
       const now=new Date().toLocaleTimeString('de-DE');
-      const alter=db_alterTage(DBGEN);
-      const alterTxt=(alter==null)?'':(alter<=1?' (heute)':' (vor '+alter+' Tagen)');
+      const alter=db_alterTage(DBPRUEF||DBGEN);
+      const alterTxt=(alter==null)?'':(alter<=1?' (heute geprüft)':' (geprüft vor '+alter+' Tagen)');
       // (3) daraus resultierende Spiele
       const gs=GAMESDB.slice().filter(g=>g.rtp);
       const guenstig=gs.slice().sort((a,b)=>b.rtp-a.rtp).slice(0,3);
@@ -382,8 +470,11 @@ function mobile(){
         'Kein SIM/APN/IMSI-Zugriff · kein fremder Traffic inspiziert','',
         '[2] ÖFFENTLICHE DATEN-PLATTFORM (first-party games.json)',
         'Abruf: '+(res.ok?'HTTP '+res.status+' OK':'HTTP '+res.status)+' · '+res.platLat+' ms',
-        'Stand: '+(DBSTAND||'—')+(DBGEN?' · generiert '+DBGEN+alterTxt:''),
+        'Daten-Stand: '+(DBSTAND||'—')+(DBGEN?' · zuletzt geändert '+DBGEN:'')+alterTxt,
         'Quellen: '+(DBQUELLEN.length?DBQUELLEN.join(', '):'—'),
+        (DBSCHEMA?'Schema: '+DBSCHEMA:null),
+        (DBSTATUS.length?'Externe Quellen-Health: '+DBSTATUS.filter(s=>s.status==='online').length+'/'+DBSTATUS.length+' online':'Externe Feeds: keine konfiguriert (nur Basissatz)'),
+        ...DBSTATUS.map(s=>'  '+(s.status==='online'?'✓ online':'⚠ '+(s.status||'offline'))+' · '+(s.records_received||0)+' Datensätze · '+(s.url||'')),
         'Spiele geladen: '+GAMESDB.length+' · täglich automatisch aktualisiert',
         'Kein Anbieter-API-Zugriff · keine Casino-Server','',
         '[3] DARAUS RESULTIERENDE SPIELE (nach Hausvorteil)',
@@ -414,7 +505,7 @@ function parseDist(s){const out=[];(s||'').split(/[,;\n]/).forEach(t=>{const m=t
 function esc(s){return (''+s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 // SPIELE = vom Nutzer analysierte Spiele (speist MULTIPLIER). Startet leer.
 let SPIELE=[];
-let GAMESDB=[], DBQUELLE='', DBSTAND='', DBGEN='', DBQUELLEN=[];
+let GAMESDB=[], DBQUELLE='', DBSTAND='', DBGEN='', DBPRUEF='', DBQUELLEN=[], DBSTATUS=[], DBSCHEMA='';
 function db_setStatus(t){var s=document.getElementById('db_status');if(s)s.innerHTML=t;}
 // Tage seit einem ISO-Datum (für Frische-Warnung).
 function db_alterTage(iso){if(!iso)return null;var d=new Date(iso);if(isNaN(d))return null;return Math.floor((Date.now()-d.getTime())/86400000);}
@@ -423,29 +514,37 @@ function db_load(){
   db_setStatus('… lade öffentliche Datenbank (games.json) …');
   fetch('games.json?_='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
     GAMESDB=(j.spiele||[]).filter(g=>g.name&&g.anbieter);
-    DBSTAND=j.stand||''; DBGEN=j.generiert||'';
+    DBSTAND=j.stand||''; DBGEN=j.generiert||''; DBPRUEF=j.geprueft||''; DBSCHEMA=j.schema_version||'';
+    DBSTATUS=Array.isArray(j.source_status)?j.source_status:[];
     DBQUELLEN=(j.quellen&&j.quellen.length)?j.quellen:['öffentlicher Basissatz'];
-    DBQUELLE='games.json (first-party) · Quellen: '+DBQUELLEN.join(', ');
+    DBQUELLE='games.json (first-party'+(DBSCHEMA?' · Schema '+DBSCHEMA:'')+') · Quellen: '+DBQUELLEN.join(', ');
     db_initProviders();
   }).catch(()=>{
     GAMESDB=[
-      {name:'Gates of Olympus',anbieter:'Pragmatic Play',rtp:0.965,vola:'hoch',max:5000,quelle:'eingebetteter Fallback'},
-      {name:'Book of Dead',anbieter:"Play'n GO",rtp:0.9621,vola:'hoch',max:5000,quelle:'eingebetteter Fallback'},
-      {name:'Starburst',anbieter:'NetEnt',rtp:0.9609,vola:'niedrig',max:500,quelle:'eingebetteter Fallback'}
+      {name:'Gates of Olympus',anbieter:'Pragmatic Play',rtp:0.965,vola:'hoch',max:5000,quelle:'eingebetteter Fallback',source_type:'seed'},
+      {name:'Book of Dead',anbieter:"Play'n GO",rtp:0.9621,vola:'hoch',max:5000,quelle:'eingebetteter Fallback',source_type:'seed'},
+      {name:'Starburst',anbieter:'NetEnt',rtp:0.9609,vola:'niedrig',max:500,quelle:'eingebetteter Fallback',source_type:'seed'}
     ];
-    DBQUELLE='eingebetteter Fallback (games.json nicht erreichbar)'; DBSTAND=''; DBGEN=''; DBQUELLEN=['eingebetteter Fallback'];
+    DBQUELLE='eingebetteter Fallback (games.json nicht erreichbar)'; DBSTAND=''; DBGEN=''; DBPRUEF=''; DBQUELLEN=['eingebetteter Fallback']; DBSTATUS=[]; DBSCHEMA='';
     db_initProviders();
   });
 }
 function db_initProviders(){
-  var alter=db_alterTage(DBGEN);
+  var alter=db_alterTage(DBPRUEF||DBGEN);
   var frische='';
   if(DBSTAND){
-    frische=' · Stand '+DBSTAND;
-    if(alter!=null) frische+=(alter<=1?' (heute aktualisiert)':(alter<=3?' (vor '+alter+' Tagen)':
-      ' · <span class="stop">⚠ '+alter+' Tage alt – täglicher Job prüfen</span>'));
+    frische=' · Daten-Stand '+DBSTAND;
+    if(alter!=null) frische+=(alter<=1?' (heute geprüft)':(alter<=3?' (geprüft vor '+alter+' Tagen)':
+      ' · <span class="stop">⚠ zuletzt geprüft vor '+alter+' Tagen – täglicher Job prüfen</span>'));
   }
-  db_setStatus('Quelle: '+DBQUELLE+frische+' · '+GAMESDB.length+' Spiele · täglich automatisch aktualisiert');
+  var sh='';
+  if(DBSTATUS.length){
+    var on=DBSTATUS.filter(s=>s.status==='online').length;
+    sh=' · <b>Quellen-Health:</b> '+on+'/'+DBSTATUS.length+' online'
+      +DBSTATUS.map(s=>' · '+(s.status==='online'?'✓':'⚠')+' '+esc((s.url||'').replace(/^https?:\/\//,'').slice(0,40))
+        +' ('+(s.records_received||0)+')').join('');
+  }
+  db_setStatus('Quelle: '+DBQUELLE+frische+' · '+GAMESDB.length+' Spiele · täglich automatisch aktualisiert'+sh);
   var provs=[...new Set(GAMESDB.map(g=>g.anbieter))].sort();
   document.getElementById('db_anb').innerHTML=provs.map(p=>'<option value="'+esc(p)+'">'+esc(p)+'</option>').join('');
   db_fillGames();
@@ -460,26 +559,56 @@ function db_current(){
   var p=document.getElementById('db_anb').value, n=document.getElementById('db_spiel').value;
   return GAMESDB.find(g=>g.anbieter===p&&g.name===n)||null;
 }
+// Ähnlichkeit über öffentliche Metadaten (spiegelt datenbank/alternativen.py).
+// Reine Metadaten-Suche — KEINE Aussage, welches Spiel gewinnt.
+function db_aehnlich(a,b){
+  var s=0;
+  if(a.anbieter&&a.anbieter===b.anbieter)s+=2;
+  if(a.vola&&a.vola===b.vola)s+=3;
+  if(typeof a.rtp==='number'&&typeof b.rtp==='number')s+=Math.max(0,2-Math.abs(a.rtp-b.rtp)*100);
+  ['minb','maxb','max'].forEach(function(f){
+    if(typeof a[f]==='number'&&typeof b[f]==='number'){var hi=Math.max(Math.abs(a[f]),Math.abs(b[f]),1);s+=Math.max(0,1-Math.abs(a[f]-b[f])/hi);}});
+  return s;
+}
+function db_alternativen(g,limit){
+  return GAMESDB.filter(x=>!(x.name===g.name&&x.anbieter===g.anbieter))
+    .map(x=>({g:x,s:db_aehnlich(g,x)})).sort((p,q)=>q.s-p.s||(''+p.g.name).localeCompare(q.g.name))
+    .slice(0,limit||4).map(o=>o.g);
+}
 function db_pick(){
   var g=db_current(); var c=document.getElementById('db_card');
   if(!g){c.textContent='Anbieter und Spiel wählen …';return;}
-  var he=1-g.rtp;
+  var hasRtp=(typeof g.rtp==='number'), he=hasRtp?1-g.rtp:null;
+  var prov=[]; if(g.source_type)prov.push('Typ '+esc(g.source_type));
+  if(g.status)prov.push('Status '+esc(g.status)); if(g.variant)prov.push('Variante '+esc(g.variant));
+  if(g.last_seen)prov.push('zuletzt gesehen '+esc((''+g.last_seen).slice(0,10)));
+  var alt=db_alternativen(g,4);
   c.innerHTML='<div class="tag">AUTOMATISCH ÜBERNOMMEN</div>'
    +'<div class="l"><b>'+esc(g.name)+'</b> · '+esc(g.anbieter)+'</div>'
-   +'<div class="l">RTP: '+(g.rtp*100).toFixed(2)+'% · Hausvorteil: <b>'+(he*100).toFixed(2)+'%</b></div>'
-   +'<div class="l">Erwarteter Verlust je 100 € Umsatz: <b>'+(he*100).toFixed(2)+' €</b></div>'
+   +(hasRtp
+      ?'<div class="l">RTP: '+(g.rtp*100).toFixed(2)+'% · Hausvorteil: <b>'+(he*100).toFixed(2)+'%</b></div>'
+        +'<div class="l">Erwarteter Verlust je 100 € Umsatz: <b>'+(he*100).toFixed(2)+' €</b></div>'
+      :'<div class="l"><span class="stop">RTP nicht verfügbar</span> — Quelle liefert keinen RTP. Keine Verlust-/Risiko-Rechnung möglich.</div>')
    +'<div class="l">Volatilität: '+(g.vola||'—')+' · Max Win: '+(g.max||'—')+'x'
    +(g.minb!=null?' · Einsatz '+g.minb+'–'+g.maxb+' €':'')+'</div>'
-   +'<div class="truth" style="margin-top:6px">Quelle: '+esc(g.quelle||'öffentlicher Basissatz')+'</div>'
+   +(g.reported_recent_win!=null
+      ?'<div class="truth" style="margin-top:6px">Gemeldeter Recent-Win (Quelle): '+esc(''+g.reported_recent_win)
+        +(g.reported_recent_win_at?' · '+esc(''+g.reported_recent_win_at):'')
+        +' — <b>Beobachtung, kein Beweis, keine Vorhersage.</b></div>':'')
+   +'<div class="truth" style="margin-top:6px">Quelle: '+esc(g.quelle||'öffentlicher Basissatz')
+     +(prov.length?' · '+prov.join(' · '):'')+'</div>'
+   +(alt.length?'<div class="tag" style="margin-top:6px">ÄHNLICHE SPIELE (Metadaten, keine Vorhersage)</div>'
+     +alt.map(function(a){return '<div class="l" style="font-size:12px">• '+esc(a.name)+' · '+esc(a.anbieter)
+        +(typeof a.rtp==='number'?' · RTP '+(a.rtp*100).toFixed(2)+'%':'')+' · '+(a.vola||'—')+'</div>';}).join(''):'')
    +'<div class="tag" style="margin-top:6px">Öffentlicher Standard-RTP — variiert je Version/Betreiber. Gegen offizielle Spielinfo prüfen.</div>';
 }
 function db_matrix(p,list){
   var h='<tr><th>Spiel</th><th>RTP</th><th>Hausvorteil</th><th>Verlust/100€</th><th>Vola</th><th>Max Win</th></tr>';
   // Sortiert nach niedrigstem Hausvorteil (wirtschaftlich günstigste zuerst).
   list.slice().sort((a,b)=>(b.rtp||0)-(a.rtp||0)).forEach(g=>{
-    var he=1-(g.rtp||0);
-    h+='<tr><td>'+esc(g.name)+'</td><td>'+((g.rtp||0)*100).toFixed(2)+'%</td>'
-      +'<td>'+(he*100).toFixed(2)+'%</td><td>'+(he*100).toFixed(2)+' €</td>'
+    var hasR=(typeof g.rtp==='number'), he=hasR?1-g.rtp:null;
+    h+='<tr><td>'+esc(g.name)+'</td><td>'+(hasR?(g.rtp*100).toFixed(2)+'%':'—')+'</td>'
+      +'<td>'+(hasR?(he*100).toFixed(2)+'%':'—')+'</td><td>'+(hasR?(he*100).toFixed(2)+' €':'—')+'</td>'
       +'<td>'+(g.vola||'—')+'</td><td>'+(g.max||0)+'x</td></tr>';});
   document.getElementById('matrix').innerHTML=h;
 }
@@ -742,6 +871,266 @@ function decode(){
 sigRender();
 setInterval(sigRender,1000);  // Countdown + automatischer Zyklus-Wechsel
 
+// ---------- Ruhiger Modus (introvertiert: weniger Reize, gleiche Mathematik) ----------
+function ruhig(an){
+  var b=document.body;if(typeof an!=='boolean')an=!b.classList.contains('ruhig');
+  b.classList.toggle('ruhig',an);
+  var k=document.getElementById('ruhigbtn');k.setAttribute('aria-pressed',an?'true':'false');
+  k.textContent='Ruhiger Modus: '+(an?'an':'aus');
+  if(an)document.getElementById('clock').textContent='∆1 // ruhig';
+  try{localStorage.setItem('codex_ruhig',an?'1':'0');}catch(e){}
+}
+(function(){var v=null;try{v=localStorage.getItem('codex_ruhig');}catch(e){}
+  if(v==='1'||(v===null&&window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches))ruhig(true);})();
+// ---------- PROFIL ----------
+function profil(){
+  var g=function(id){return num(document.getElementById(id).value);};
+  var budget=g('pf_budget'),einsatz=g('pf_einsatz'),rtp=g('pf_rtp')/100,sph=g('pf_sph'),std=g('pf_std'),min=g('pf_min');
+  var out=document.getElementById('pf_out');
+  if(!(budget>0&&einsatz>0&&rtp>=0.5&&rtp<=1&&sph>=10&&sph<=5000&&std>=0&&std<=168&&min>=1&&min<=600)){
+    out.textContent='Bitte gültige Werte eingeben (Budget, Einsatz > 0; RTP 50–100 %; Spins/h 10–5000; Stunden 0–168; Minuten 1–600).';return;}
+  var a=[];for(var i=0;i<6;i++)a.push(parseInt(document.getElementById('pf_q'+i).value,10)||0);
+  var score=a.reduce(function(x,y){return x+y;},0);
+  var st=score<=3?['niedrig',0.010,60]:score<=8?['erhöht',0.005,30]:['hoch',0.0025,15];
+  var hv=1-rtp,proStd=einsatz*hv*sph,proWoche=proStd*std,proMonat=proWoche*52/12;
+  var leben=proStd>0?(budget/proStd).toFixed(1)+' Stunden':'unbegrenzt';
+  var puffer=budget/einsatz,empf=Math.round(budget*st[1]*100)/100;
+  var L=['Dein Risikoprofil','','Mathematik (Hausvorteil '+(hv*100).toFixed(2)+' %):',
+   '  Erwarteter Verlust: '+proStd.toFixed(2)+' EUR pro Stunde · '+proWoche.toFixed(2)+' pro Woche · '+proMonat.toFixed(2)+' pro Monat',
+   '  Puffer: '+puffer.toFixed(1).replace(/\.0$/,'')+' Einsätze · erwartete Budget-Lebensdauer: '+leben+' (Mittelwert, die Streuung ist groß)','',
+   'Selbst-Check: '+score+' von 18 Punkten · Stufe '+st[0],
+   'Faustregel für dich: Einsatz höchstens '+empf.toFixed(2)+' EUR · Sitzung höchstens '+st[2]+' min'];
+  if(puffer<100)L.push('  · Puffer: nur '+Math.round(puffer)+' Einsätze im Budget – kurze Pechsträhnen reichen dann schon für die Pleite.');
+  if(einsatz>empf)L.push('  · Dein Einsatz ('+einsatz.toFixed(2)+') liegt über der Faustregel für deine Stufe ('+empf.toFixed(2)+' = '+(st[1]*100).toFixed(2)+' % des Budgets).');
+  if(min>st[2])L.push('  · Deine Sitzung ('+Math.round(min)+' min) ist länger als die Faustregel ('+st[2]+' min). Geplante Pausen halten die Entscheidung bei dir statt beim Spielverlauf.');
+  if(a[3]>=2)L.push('  · „Gewinn ist fällig“ gibt es nicht: Jeder Spin ist unabhängig. Nach vielen Nieten ist die Chance beim nächsten Spin unverändert.');
+  if(a[1]>=2)L.push('  · Verlustjagd: Mehr Einsatz nach Verlusten erhöht den erwarteten Verlust pro Minute, nie die Chance. Regel vorher festlegen: Einsatz bleibt gleich, Verlustlimit gilt.');
+  if(a[2]>=2)L.push('  · Spiele nur mit Geld, dessen Verlust dein Leben nicht verändert.');
+  if(st[0]==='hoch')L.push('  · Dein Selbst-Check zeigt viele Warnzeichen. Das ist keine Diagnose, aber ein guter Anlass für Pause, Sperre (OASIS) oder ein anonymes Beratungsgespräch: check-dein-spiel.de');
+  L.push('','Das ist deine Erwartungswert-Mathematik und eine Selbstbeobachtung – keine Spin-Vorhersage und keine Diagnose.','Der Erwartungswert bleibt negativ.');
+  out.textContent=L.join('\n');
+}
+// ---------- AGB-SCAN (Port von analyzer/scan.py + analyzer/bonus.py; Gleichheit mit Python per Test geprüft) ----------
+// AGB-SCAN-BEGIN
+var AGB_MAX=20000,AGB_BELEG=150;
+var AGB_ABK=/\b(max|min|ca|inkl|bzw|ggf|etc|mind)\./gi;
+var AGB_SATZ=/(?<=[.!?;])\s+(?=[A-ZÄÖÜ0-9„"(])|\n+/;
+var AGB_GELD=/(?<![\d.,])(\d{1,3}(?:\.\d{3}){1,3}|\d{1,9})(?:[,.](\d{1,2})(?!\d))?\s*(?:€|eur(?:o)?\b)/i;
+var AGB_FAKTOR=/(?<![\d.,])(\d{1,9}(?:[.,]\d{1,3})?)\s*(?:x\b|[- ]?fach(?:e[rsmn]?)?\b|\s?mal\b)/i;
+var AGB_PROZENT=/(?<![\d.,])(\d{1,9}(?:[.,]\d{1,3})?)\s*(?:%|prozent\b)/i;
+var AGB_ZEIT=/(?<!\d)(\d{1,9})\s*(tage?n?|stunden?|std\b|wochen?)/i;
+var AGB_FS=/(?<!\d)(\d{1,9})\s*(?:gratis[- ]?)?freispiele?/i;
+function agbG(x){return String(parseFloat(Number(x).toPrecision(6)));}
+function agbRund(x,n){var f=Math.pow(10,n),s=x*f,r=Math.round(s);if(Math.abs(s-Math.trunc(s))===0.5&&r%2!==0)r-=1;return r/f;}
+function agbZahl(s){return parseFloat(s.replace(',','.'));}
+function agbGeld(m){var g=m[1].replace(/\./g,'');return m[2]?parseFloat(g+'.'+m[2]):parseFloat(g);}
+function agbSaetze(t){return t.replace(AGB_ABK,'$1').split(AGB_SATZ).map(function(s){return s.trim();}).filter(Boolean);}
+function agbBeleg(s,pos){s=s.replace(/\s+/g,' ');if(s.length<=AGB_BELEG)return s;
+  pos=Math.min(Math.max(0,pos||0),s.length-1);var a=Math.max(0,pos-60),e=Math.min(s.length,a+AGB_BELEG);a=Math.max(0,e-AGB_BELEG);
+  return (a>0?'…':'')+s.slice(a,e).trim()+(e<s.length?'…':'');}
+function agbGeldNach(satz,stich){var k=new RegExp(stich,'i').exec(satz);if(!k)return null;
+  var re=new RegExp(AGB_GELD.source,'ig');re.lastIndex=k.index+k[0].length;var m=re.exec(satz);return m?[agbGeld(m),m.index]:null;}
+function agbTage(satz){var m=AGB_ZEIT.exec(satz);if(!m)return null;var n=parseInt(m[1],10),e=m[2].toLowerCase(),t=n;
+  if(e.indexOf('stunde')===0||e.indexOf('std')===0)t=agbRund(n/24,2);else if(e.indexOf('woche')===0)t=n*7;return [t,m.index];}
+function agbWaehle(k,kons,feld,hinw,einheit){
+  if(!k.length)return null;
+  var wahl=k[0];for(var i=1;i<k.length;i++){if(kons==='max'?k[i][0]>wahl[0]:k[i][0]<wahl[0])wahl=k[i];}
+  var w=Array.from(new Set(k.map(function(x){return x[0];}))).sort(function(a,b){return a-b;});
+  if(w.length>1)hinw.push(feld+': mehrere Werte im Text ('+w.map(function(x){return agbG(x)+einheit;}).join(', ')+') – '+
+    (kons==='max'?'höchster':'niedrigster')+' Wert ('+agbG(wahl[0])+einheit+') für die Rechnung gewählt. Original prüfen.');
+  return wahl;}
+function agbScan(text,opt){
+  opt=opt||{};
+  if(typeof text!=='string'||!text.trim())throw new Error('Kein Text übergeben.');
+  if(text.length>AGB_MAX)throw new Error('Text zu lang (max. '+AGB_MAX+' Zeichen).');
+  var sz={einzahlung:0,bonus_betrag:null,bonus_prozent:null,bonus_deckel:null,umsatzfaktor:30,basis:'bonus',
+    freispiel_gewinn:0,freispiel_faktor:null,rtp:0.96,max_gewinn:null,max_einsatz:null,zeitlimit:null,
+    einsatz:1,sph:500,std_tag:3};
+  var erg={sz:sz,funde:[],annahmen:[],hinweise:[],mineinz:null,fs_anzahl:null},hw=erg.hinweise;
+  var fk=[],fsk=[],zk=[],mek=[],ck=[],mk=[],dk=[],pk=[],rk=[],bfk=[],bh=[],ohneEinz=false;
+  agbSaetze(text).forEach(function(satz){
+    var low=satz.toLowerCase(),istFs=low.indexOf('freispiel')>=0,m;
+    if(istFs){m=AGB_FS.exec(satz);if(m&&erg.fs_anzahl===null)erg.fs_anzahl=parseInt(m[1],10);}
+    if(/ohne\s+einzahlung|no[- ]deposit|ohne\s+eigene\s+einzahlung/.test(low))ohneEinz=true;
+    if(/umsatz|umsetz|wager|durchspiel|umgesetzt|durchgespielt/.test(low)){
+      m=AGB_FAKTOR.exec(satz);if(m)(istFs?fsk:fk).push([agbZahl(m[1]),agbBeleg(satz,m.index)]);
+      var mb=/(bonus[\wäöüß]{0,10}\W{0,4}(und|\+|&|plus)\W{0,4}einzahlung|einzahlung[\wäöüß]{0,10}\W{0,4}(und|\+|&|plus)\W{0,4}bonus)/.exec(low),
+        mbb=/(bonusbetrag|bonusgeld|bonus\s*(betrag|summe))/.exec(low),mbe=/einzahlungsbetrag|einzahlung\b/.exec(low);
+      if(mb)bh.push(['einzahlung_plus_bonus',agbBeleg(satz,mb.index)]);
+      else if(mbb&&low.indexOf('einzahlung')<0)bh.push(['bonus',agbBeleg(satz,mbb.index)]);
+      else if(mbe&&low.indexOf('bonus')<0)bh.push(['einzahlung',agbBeleg(satz,mbe.index)]);
+    }
+    if(/bonus/.test(low)&&!/zähl|zaehl|beitrag|gewichtung|rtp|auszahlungsquote/.test(low)){
+      m=AGB_PROZENT.exec(satz);
+      if(m){pk.push([agbZahl(m[1]),agbBeleg(satz,m.index)]);
+        var m2=new RegExp('bis\\s+(?:zu\\s+)?(?:einem\\s+betrag\\s+von\\s+)?'+AGB_GELD.source,'i').exec(satz);
+        if(m2){var g2=AGB_GELD.exec(satz.slice(m2.index));dk.push([agbGeld(g2),agbBeleg(satz,m2.index)]);}}
+    }
+    m=new RegExp('(?:^|\\W)'+AGB_GELD.source+'\\s*(?:gratis[- ]?)?(?:bonus|startguthaben|bonusguthaben)','i').exec(satz);
+    if(m&&satz.indexOf('%')<0){var g3=AGB_GELD.exec(satz.slice(m.index));bfk.push([agbGeld(g3),agbBeleg(satz,m.index)]);}
+    if(/einsatz|wetteinsatz|bet\b/.test(low)&&/max|höchst|hoechst|obergrenze|nicht\s+(mehr|über|ueber)/.test(low)){
+      var g=agbGeldNach(satz,'einsatz|bet\\b');if(g!==null)mek.push([g[0],agbBeleg(satz,g[1])]);}
+    if(/gewinn|auszahlung/.test(low)&&/begrenz|limit|gedeckelt|höchstens|hoechstens|max|deckel/.test(low)&&low.indexOf('einsatz')<0){
+      var g4=agbGeldNach(satz,'gewinn[\\wäöüß]*|auszahlung[\\wäöüß]*');if(g4!==null)ck.push([g4[0],agbBeleg(satz,g4[1])]);}
+    if(/mindest[\wäöüß]*\s*einzahlung|einzahlung[\wäöüß]*\s*(ab|von\s+mindestens)|mindestens\s+[\d.,]+\s*(€|eur)\b[^.]{0,40}einzahl/.test(low)){
+      var g5=agbGeldNach(satz,'mindest[\\wäöüß]*\\s*einzahlung|einzahlung[\\wäöüß]*\\s*(?:ab|von\\s+mindestens)|mindestens');if(g5!==null)mk.push([g5[0],agbBeleg(satz,g5[1])]);}
+    if(/gültig|gueltig|innerhalb|verfäll|verfaell|frist|laufzeit|umsetz|umsatz|erfüll|erfuell|ablauf/.test(low)){
+      var t=agbTage(satz);if(t!==null&&t[0]>0&&!/auszahlung[\wäöüß]*\s+(dauer|innerhalb)|bearbeit/.test(low))zk.push([t[0],agbBeleg(satz,t[1])]);}
+    if(/\brtp\b|auszahlungsquote|return to player/.test(low)){m=AGB_PROZENT.exec(satz);if(m)rk.push([agbZahl(m[1]),agbBeleg(satz,m.index)]);}
+    m=/([\wäöüß]+)\s+zählen?\s+(?:nur\s+)?(?:zu\s+)?(\d+)\s*%/i.exec(satz);
+    if(m&&parseInt(m[2],10)<100)hw.push('Umsatzbeitrag: „'+agbBeleg(satz,m.index)+'“ – diese Spiele bringen weniger Umsatz; die Rechnung nimmt 100 % Beitrag an (Slots).');
+  });
+  function setze(f,w,b){erg.funde.push({feld:f,wert:w,beleg:b});}
+  var w=agbWaehle(fk,'max','Umsatzfaktor',hw,'x');
+  if(w){sz.umsatzfaktor=w[0];setze('Umsatzfaktor',agbG(w[0])+'x',w[1]);}
+  else erg.annahmen.push('Umsatzfaktor nicht im Text gefunden – Annahme '+agbG(sz.umsatzfaktor)+'x (Engine-Standard).');
+  w=agbWaehle(fsk,'max','Umsatzfaktor Freispiele',hw,'x');if(w){sz.freispiel_faktor=w[0];setze('Umsatzfaktor Freispiele',agbG(w[0])+'x',w[1]);}
+  w=agbWaehle(pk,'min','Bonus-Prozentsatz',hw,' %');if(w){sz.bonus_prozent=w[0];setze('Bonus',agbG(w[0])+' %',w[1]);}
+  w=agbWaehle(dk,'min','Bonus-Deckel',hw,' €');if(w){sz.bonus_deckel=w[0];setze('Bonus-Deckel',agbG(w[0])+' €',w[1]);}
+  if(sz.bonus_prozent===null){w=agbWaehle(bfk,'min','Bonusbetrag',hw,' €');if(w){sz.bonus_betrag=w[0];setze('Bonusbetrag',agbG(w[0])+' €',w[1]);}}
+  w=agbWaehle(zk,'min','Zeitlimit',hw,' Tage');
+  if(w){sz.zeitlimit=w[0];setze('Zeitlimit',agbG(w[0])+' Tage',w[1]);}
+  else erg.annahmen.push('Kein Zeitlimit im Text gefunden – Machbarkeit wird nicht gegen eine Frist geprüft.');
+  w=agbWaehle(mek,'min','Maximaler Einsatz',hw,' €');if(w){sz.max_einsatz=w[0];setze('Maximaler Einsatz mit Bonus',agbG(w[0])+' €',w[1]);}
+  w=agbWaehle(ck,'min','Gewinn-Cap',hw,' €');if(w){sz.max_gewinn=w[0];setze('Maximaler Gewinn/Auszahlung',agbG(w[0])+' €',w[1]);}
+  w=agbWaehle(mk,'max','Mindesteinzahlung',hw,' €');if(w){erg.mineinz=w[0];setze('Mindesteinzahlung',agbG(w[0])+' €',w[1]);}
+  w=agbWaehle(rk,'min','RTP',hw,' %');if(w){sz.rtp=w[0]>1.5?w[0]/100:w[0];setze('RTP',agbG(w[0])+' %',w[1]);}
+  var arten=Array.from(new Set(bh.map(function(x){return x[0];})));
+  if(arten.length===1){sz.basis=bh[0][0];setze('Umsatzbasis',sz.basis,bh[0][1]);}
+  else if(arten.length>1){sz.basis='einzahlung_plus_bonus';hw.push('Umsatzbasis: widersprüchliche Angaben im Text – es wird die TEUERSTE Variante (Einzahlung + Bonus) gerechnet. Original prüfen.');}
+  else{sz.basis='einzahlung_plus_bonus';erg.annahmen.push('Umsatzbasis nicht erkennbar – es wird die TEUERSTE Variante (Einzahlung + Bonus) gerechnet.');}
+  if(sz.bonus_prozent===null&&sz.bonus_betrag===null)throw new Error('Weder Bonus-Prozentsatz noch fester Bonusbetrag im Text erkannt – ohne Bonus gibt es nichts zu berechnen.');
+  var ez=opt.einzahlung;
+  if(ez!=null){sz.einzahlung=ez;setze('Einzahlung',agbG(ez)+' €','von dir angegeben');}
+  else if(sz.bonus_prozent!==null){
+    if(erg.mineinz){sz.einzahlung=erg.mineinz;erg.annahmen.push('Einzahlung nicht angegeben – Annahme: die Mindesteinzahlung ('+agbG(sz.einzahlung)+' €). Trage oben eine Einzahlung ein, um genauer zu rechnen.');}
+    else throw new Error('Bonus in % erkannt, aber weder Einzahlung noch Mindesteinzahlung bekannt – bitte eine Einzahlung eintragen.');}
+  else if(ohneEinz){sz.einzahlung=0;erg.annahmen.push('Bonus „ohne Einzahlung“ erkannt – Einzahlung = 0 €.');}
+  else sz.einzahlung=erg.mineinz||0;
+  if(opt.rtp!=null){sz.rtp=opt.rtp>1.5?opt.rtp/100:opt.rtp;setze('RTP',agbG(sz.rtp*100)+' %','von dir angegeben');}
+  else if(!rk.length)erg.annahmen.push('RTP steht nie in AGB – Annahme '+agbG(sz.rtp*100)+' % (Engine-Standard); für das gespielte Slot-Spiel den veröffentlichten RTP eintragen.');
+  if(opt.einsatz!=null)sz.einsatz=opt.einsatz;
+  else if(sz.max_einsatz!==null&&sz.einsatz>sz.max_einsatz){sz.einsatz=sz.max_einsatz;erg.annahmen.push('Durchschnittseinsatz auf das Einsatzlimit '+agbG(sz.max_einsatz)+' € gesetzt (Standard 1 € wäre darüber).');}
+  else erg.annahmen.push('Durchschnittseinsatz '+agbG(sz.einsatz)+' € pro Spin angenommen (Einsatz oben ändert das).');
+  if(erg.fs_anzahl)erg.annahmen.push(erg.fs_anzahl+' Freispiele erkannt – ihr Gewinn ist unbekannt und wird mit 0 € angesetzt.');
+  var gesamt=text.toLowerCase();
+  if(/bonus[\wäöüß]*\s+(verfällt|verfaellt|wird\s+(gestrichen|entfernt|annulliert))/.test(gesamt)&&sz.max_einsatz)hw.push('Ein Verstoß gegen das Einsatzlimit kann den Bonus (und Gewinne) kosten – Limit strikt einhalten.');
+  if(sz.umsatzfaktor>=40&&fk.length)hw.push('Umsatzfaktor '+agbG(sz.umsatzfaktor)+'x ist hoch – bei Hausvorteil frisst der Umsatz den Bonus meist auf.');
+  return erg;
+}
+function agbRechne(s){
+  var f2=function(x){return Number(x).toFixed(2);},bonus,sch=[],warn=[];
+  if(s.bonus_betrag!==null)bonus=s.bonus_betrag;else if(s.bonus_prozent!==null)bonus=s.einzahlung*s.bonus_prozent/100;else bonus=0;
+  if(s.bonus_deckel!==null)bonus=Math.min(bonus,s.bonus_deckel);
+  bonus=agbRund(bonus,2);
+  var basis;
+  if(s.basis==='bonus')basis=bonus;else if(s.basis==='einzahlung_plus_bonus'){basis=s.einzahlung+bonus;
+    warn.push("Umsatz auf 'Einzahlung + Bonus' (D+B) verdoppelt faktisch die Durchspielsumme gegenüber 'nur Bonus'. Genau prüfen.");}
+  else basis=s.einzahlung;
+  var umsHaupt=basis*s.umsatzfaktor,fsF=s.freispiel_faktor!==null?s.freispiel_faktor:s.umsatzfaktor,umsFs=s.freispiel_gewinn*fsF,mind=umsHaupt+umsFs;
+  var hv=1-s.rtp,verlust=mind*hv,brutto=bonus+s.freispiel_gewinn,ev=brutto-verlust;
+  sch.push('Bonus = '+f2(bonus)+' €','Umsatzbasis = '+f2(basis)+' € ('+s.basis+')','Mindestumsatz = '+f2(basis)+' × '+agbG(s.umsatzfaktor)+' = '+f2(mind)+' €',
+    'Hausvorteil = 1 − RTP = '+(hv*100).toFixed(2)+' %','Erwarteter Verlust über den Umsatz = '+f2(mind)+' × '+(hv*100).toFixed(2)+' % = '+f2(verlust)+' €',
+    'Erwartungswert (EV) = Bonus − erwarteter Verlust = '+f2(brutto)+' − '+f2(verlust)+' = '+f2(ev)+' €');
+  if(s.max_gewinn!==null&&brutto>s.max_gewinn){var gek=s.max_gewinn-verlust;
+    warn.push('Maximalgewinn ist auf '+f2(s.max_gewinn)+' € gedeckelt – darüber hinausgehende Gewinne verfallen.');ev=Math.min(ev,gek);}
+  var spins=s.einsatz>0?mind/s.einsatz:Infinity,proTag=s.sph*s.std_tag,tage=proTag>0?spins/proTag:Infinity,machbar=null;
+  if(s.zeitlimit!==null){machbar=tage<=s.zeitlimit;
+    if(!machbar)warn.push('Der Umsatz erfordert ca. '+tage.toFixed(1)+' Tage reine Spielzeit, das Zeitlimit beträgt nur '+s.zeitlimit.toFixed(1)+' Tage.');}
+  if(s.max_einsatz!==null&&s.einsatz>s.max_einsatz)warn.push('Geplanter Einsatz '+f2(s.einsatz)+' € liegt über dem erlaubten Maximaleinsatz '+f2(s.max_einsatz)+' € – Verstoß kann zur Bonus-/Gewinnstreichung führen.');
+  if(s.rtp<0.94)warn.push('Niedriger RTP ('+(s.rtp*100).toFixed(1)+'%) – der Hausvorteil frisst den Bonus überdurchschnittlich schnell auf.');
+  var emp=machbar===false?'stornieren':ev<=0?'stornieren':(brutto>0&&ev<0.15*brutto)?'risiko':'spielen';
+  return {bonus:bonus,mindestumsatz:agbRund(mind,2),erwarteter_verlust:agbRund(verlust,2),erwartungswert:agbRund(ev,2),
+    spins:agbRund(spins,0),tage:agbRund(tage,1),machbar:machbar,empfehlung:emp,schritte:sch,warnungen:warn};
+}
+function agbBericht(e,r){
+  var L=['AGB-SCAN (offline, ohne KI)','','GEFUNDEN (mit Textbeleg):'];
+  if(e.funde.length)e.funde.forEach(function(f){L.push('  • '+f.feld+': '+f.wert);if(f.beleg&&f.beleg!=='von dir angegeben')L.push('      „'+f.beleg+'“');});
+  else L.push('  (nichts Verwertbares gefunden)');
+  if(e.annahmen.length){L.push('','ANNAHMEN (stehen NICHT im Text):');e.annahmen.forEach(function(a){L.push('  • '+a);});}
+  if(e.hinweise.length){L.push('','ACHTUNG:');e.hinweise.forEach(function(h){L.push('  ⚠ '+h);});}
+  L.push('','Rechenweg:');r.schritte.forEach(function(s,i){L.push('  '+(i+1)+'. '+s);});
+  L.push('','Kennzahlen:','  • Bonusbetrag:         '+r.bonus.toFixed(2)+' €','  • Mindestumsatz:       '+r.mindestumsatz.toFixed(2)+' €',
+    '  • Erwarteter Verlust:  '+r.erwarteter_verlust.toFixed(2)+' €','  • Erwartungswert (EV): '+(r.erwartungswert>=0?'+':'')+r.erwartungswert.toFixed(2)+' €',
+    '  • Benötigte Spins:     '+r.spins.toFixed(0),'  • Reine Spielzeit:     '+r.tage.toFixed(1)+' Tage');
+  if(r.machbar!==null)L.push('  • Zeitlimit machbar:   '+(r.machbar?'ja':'NEIN'));
+  if(r.warnungen.length){L.push('','Warnungen:');r.warnungen.forEach(function(w){L.push('  • '+w);});}
+  L.push('','EMPFEHLUNG: '+({spielen:'SPIELEN – Bedingungen realistisch erfüllbar',risiko:'RISIKO – grenzwertig, bewusst entscheiden',stornieren:'STORNIEREN – Bonus löschen, Echtgeld sichern'})[r.empfehlung],
+    '','Hinweis: Ein Text-Scanner kann Formulierungen missverstehen – prüfe die Belege am Original. Theoretische Langzeit-Erwartungswerte, keine Spin-Vorhersage, keine Rechtsberatung.');
+  return L.join('\n');
+}
+// AGB-SCAN-ENDE
+function agb_scan(){
+  var out=document.getElementById('agb_out'),v=function(id){var s=document.getElementById(id).value.trim();return s===''?null:num(s);};
+  var opt={einzahlung:v('agb_einz'),rtp:v('agb_rtp'),einsatz:v('agb_eins')};
+  try{var e=agbScan(document.getElementById('agb_text').value,opt);out.textContent=agbBericht(e,agbRechne(e.sz));}
+  catch(err){out.textContent='❌ '+err.message;}
+}
+
+// ---------- AGB-Datenbank (docs/agb.json, täglich von GitHub Actions aus öffentlichen Seiten erzeugt) ----------
+var AGBDB=null,AGBDB_TEXT={ok:'gelesen',nicht_lesbar:'nicht lesbar',robots_gesperrt:'robots.txt sperrt das Lesen'};
+function agbdb_load(){
+  var st=document.getElementById('agbdb_status');
+  fetch('agb.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
+    AGBDB=j;var sel=document.getElementById('agbdb_anb');
+    sel.innerHTML=Object.keys(j.anbieter).map(function(k){return '<option value="'+esc(k)+'">'+esc(j.anbieter[k].name)+'</option>';}).join('');
+    var a=db_alterTage(j.geprueft);
+    st.innerHTML='Quelle: agb.json (first-party) · geprüft '+esc((j.geprueft||'').slice(0,10))+(a==null?'':(a<=1?' (heute)':a<=3?' (vor '+a+' Tagen)':' · <span class="stop">⚠ vor '+a+' Tagen – täglicher Job prüfen</span>'));
+    agbdb_show();
+  }).catch(function(){st.textContent='AGB-Datenbank nicht erreichbar – eigenen Text unten einfügen.';
+    document.getElementById('agbdb_card').textContent='Keine Daten geladen.';});
+}
+function agbdb_seite(s){
+  var h='<div class="l"><b>'+esc(s.titel)+'</b> · '+esc(AGBDB_TEXT[s.status]||s.status)+' · abgerufen '+esc(s.abgerufen)+(s.stand_text?' · Text-Stand '+esc(s.stand_text):'')+'</div>'
+   +'<div class="l"><a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer">'+esc(s.url)+'</a></div>';
+  if(s.fehler)h+='<div class="l warn">'+esc(s.fehler)+' – wird nicht umgangen.</div>';
+  if(s.geaendert)h+='<div class="l stop">⚠ Relevanter Text hat sich am '+esc(s.geaendert)+' geändert – Original neu lesen.</div>';
+  var e=s.ergebnis||{};
+  (e.funde||[]).forEach(function(f){h+='<div class="l">• '+esc(f.feld)+': <b>'+esc(f.wert)+'</b><br><span class="tag" style="letter-spacing:0">„'+esc(f.beleg)+'“</span></div>';});
+  (e.fundstellen||[]).forEach(function(f){h+='<div class="l">• Fundstelle '+esc(f.feld)+': <b>'+esc(f.wert)+'</b><br><span class="tag" style="letter-spacing:0">„'+esc(f.beleg)+'“</span></div>';});
+  if(e.fundstellen)h+='<div class="tag" style="letter-spacing:0">Einzelne Fundstellen aus allgemeinen AGB – Zusammenhang im Original prüfen.</div>';
+  (e.annahmen||[]).forEach(function(x){h+='<div class="l warn">Annahme: '+esc(x)+'</div>';});
+  (e.hinweise||[]).forEach(function(x){h+='<div class="l warn">⚠ '+esc(x)+'</div>';});
+  if(e.fehler)h+='<div class="l warn">'+esc(e.fehler)+'</div>';
+  return h;
+}
+function agbdb_show(){
+  if(!AGBDB)return;var a=AGBDB.anbieter[document.getElementById('agbdb_anb').value];if(!a)return;
+  document.getElementById('agbdb_card').innerHTML=a.seiten.map(agbdb_seite).join('<hr style="border:0;border-top:1px solid #14264d">')
+    +'<div class="tag" style="letter-spacing:0;margin-top:8px">Automatisch aus öffentlichen Seiten gelesen (Regex-Scanner, kein Rechtstext). Original prüfen.</div>';
+  document.getElementById('agbdb_rechnen').hidden=!a.seiten.some(function(s){return s.ergebnis&&s.ergebnis.szenario;});
+}
+function agbdb_rechne(){
+  var out=document.getElementById('agb_out'),a=AGBDB&&AGBDB.anbieter[document.getElementById('agbdb_anb').value];
+  var s=a&&a.seiten.filter(function(x){return x.ergebnis&&x.ergebnis.szenario;})[0];
+  if(!s){out.textContent='❌ Für diesen Anbieter liegt kein berechenbarer Bonus vor.';return;}
+  var v=function(id){var t=document.getElementById(id).value.trim();return t===''?null:num(t);},sz=JSON.parse(JSON.stringify(s.ergebnis.szenario));
+  var ez=v('agb_einz'),rt=v('agb_rtp'),ei=v('agb_eins'),e=s.ergebnis,annahmen=e.annahmen.slice();
+  if(ez!==null){sz.einzahlung=ez;annahmen=annahmen.filter(function(x){return x.indexOf('Einzahlung nicht angegeben')!==0;});}
+  if(rt!==null){sz.rtp=rt>1.5?rt/100:rt;annahmen=annahmen.filter(function(x){return x.indexOf('RTP steht nie')!==0;});}
+  if(ei!==null){sz.einsatz=ei;annahmen=annahmen.filter(function(x){return x.indexOf('Durchschnittseinsatz')!==0;});}
+  var funde=e.funde.slice();if(ez!==null)funde.push({feld:'Einzahlung',wert:agbG(ez)+' €',beleg:'von dir angegeben'});
+  out.textContent='Quelle: '+s.url+' (abgerufen '+s.abgerufen+')\n\n'+agbBericht({funde:funde,annahmen:annahmen,hinweise:e.hinweise},agbRechne(sz));
+  out.scrollIntoView({block:'nearest'});
+}
+agbdb_load();
+
+// ---------- Eingaben merken (nur in diesem Browser; alles in try/catch, Seite funktioniert auch ohne) ----------
+var PERSIST_IDS=['db_budget','db_einsatz','db_spins','db_runs','pf_budget','pf_einsatz','pf_rtp','pf_sph','pf_std','pf_min',
+  'pf_q0','pf_q1','pf_q2','pf_q3','pf_q4','pf_q5','agb_text','agb_einz','agb_rtp','agb_eins'];
+function eingaben_speichern(){try{var o={};PERSIST_IDS.forEach(function(id){var e=document.getElementById(id);if(e)o[id]=e.value;});
+  localStorage.setItem('codex_eingaben',JSON.stringify(o));}catch(e){}}
+function eingaben_laden(){try{var o=JSON.parse(localStorage.getItem('codex_eingaben')||'{}');
+  PERSIST_IDS.forEach(function(id){var e=document.getElementById(id);if(e&&typeof o[id]==='string'){
+    if(e.tagName==='SELECT'&&![].some.call(e.options,function(x){return x.value===o[id];}))return;e.value=o[id];}});}catch(e){}
+  PERSIST_IDS.forEach(function(id){var e=document.getElementById(id);if(e){e.addEventListener('input',eingaben_speichern);e.addEventListener('change',eingaben_speichern);}});}
+function tab_merken(t){try{localStorage.setItem('codex_tab',t);}catch(e){}}
+function eingaben_loeschen(){try{localStorage.removeItem('codex_eingaben');localStorage.removeItem('codex_tab');}catch(e){}
+  PERSIST_IDS.forEach(function(id){var e=document.getElementById(id);if(e)e.value=e.defaultValue!==undefined&&e.tagName!=='SELECT'?e.defaultValue:(e.options?e.options[0].value:'');});
+  document.getElementById('hilfe_status').textContent='Gespeicherte Eingaben gelöscht.';}
+eingaben_laden();
+(function(){var t=null;try{t=localStorage.getItem('codex_tab');}catch(e){}
+  var b=t&&t!=='hilfe'?document.querySelector('nav button[data-t="'+t+'"]'):null;if(b)b.click();})();
 // ---------- Boot ----------
 (function(){var lines=["∆1 // SESSION INITIALISIERT","DATENBANK: oeffentliche Anbieter-Daten · taeglich aktualisiert",
  "MODULE: SPIELE · MULTIPLIER · ANZEIGE ... [OK]",
@@ -750,6 +1139,7 @@ setInterval(sigRender,1000);  // Countdown + automatischer Zyklus-Wechsel
  "REGEL: verfuegbar != vorhersagbar · rein mathematisch, neutral ... [OK]",
  "Nur oeffentliche Fakten. Keine Vorhersage.",""];
  var boot=document.getElementById('boot'),t=document.getElementById('boott'),i=0,j=0;
+ if(document.body.classList.contains('ruhig')){boot.remove();return;}
  function done(){boot.style.opacity=0;setTimeout(()=>boot.remove(),650);
   document.removeEventListener('click',done);}
  document.addEventListener('click',done);

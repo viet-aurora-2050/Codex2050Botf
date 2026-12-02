@@ -8,6 +8,7 @@ Start:  uvicorn web.dashboard:app --host 0.0.0.0 --port $PORT
   Telegram sendet das Geheimnis im Header X-Telegram-Bot-Api-Secret-Token (setWebhook secret_token=...).
 """
 
+import asyncio
 import hmac
 import os
 from contextlib import asynccontextmanager
@@ -16,6 +17,11 @@ from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 
 from analyzer import analysiere, formatiere, parse
+from datenbank import agb_sammler
+from risiko import berechne as profil_berechne
+from risiko import eingabe_aus_text as profil_eingabe
+from risiko import formatiere_profil
+from analyzer.scan import MAX_ZEICHEN, analysiere_text, formatiere_scan
 from sancho import erzeuge as sancho_erzeuge
 from aktvier import FINALE_ZITAT, SCHUTZ_ANKER, erzeuge_signal
 from web.effects import mit_effekten
@@ -340,6 +346,87 @@ async def api_analyse(request: Request):
             "empfehlung": ergebnis.empfehlung.value,
         },
         "hinweise": hinweise,
+    }
+
+
+@app.post("/api/scan")
+async def api_scan(request: Request):
+    """AGB-Text -> gefundene Felder (mit Beleg), Annahmen, Hinweise und Berechnung (Engine unveraendert)."""
+    try:
+        data = await request.json()
+    except ValueError:
+        return JSONResponse({"error": "Ungueltiges JSON."}, status_code=400)
+    text = data.get("text") if isinstance(data, dict) else None
+    if not isinstance(text, str):
+        return JSONResponse({"error": 'Erwartet {"text": "<AGB-Text>"}.'}, status_code=400)
+    if len(text) > MAX_ZEICHEN:
+        return JSONResponse({"error": f"Text zu lang (max. {MAX_ZEICHEN} Zeichen)."}, status_code=413)
+    opt = {}
+    for k in ("einzahlung", "rtp", "einsatz"):
+        v = data.get(k)
+        if v is not None:
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or v != v or abs(v) == float("inf"):
+                return JSONResponse({"error": f"{k} muss eine Zahl sein."}, status_code=400)
+            opt[k] = float(v)
+    try:
+        scan, ergebnis = analysiere_text(text, **opt)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=422)
+    return {
+        "report": formatiere_scan(scan, ergebnis),
+        "funde": [{"feld": f.feld, "wert": f.wert, "beleg": f.beleg} for f in scan.funde],
+        "annahmen": scan.annahmen,
+        "hinweise": scan.hinweise,
+        "kennzahlen": {
+            "bonus": ergebnis.bonus,
+            "mindestumsatz": ergebnis.mindestumsatz,
+            "erwarteter_verlust": ergebnis.erwarteter_verlust,
+            "erwartungswert": ergebnis.erwartungswert,
+            "empfehlung": ergebnis.empfehlung.value,
+        },
+    }
+
+
+@app.get("/api/agb")
+async def api_agb(anbieter: str = Query("", max_length=40), einzahlung: float | None = Query(None, ge=0, le=1e6),
+                  rtp: float | None = Query(None, gt=0, le=100), einsatz: float | None = Query(None, gt=0, le=1e5)):
+    """AGB-Datenbank: ohne `anbieter` die Uebersicht, sonst der Befund (optional mit eigener Einzahlung durchgerechnet)."""
+    try:
+        daten = await asyncio.to_thread(agb_sammler.lade)
+    except (OSError, ValueError):
+        return JSONResponse({"error": "AGB-Datenbank nicht verfuegbar."}, status_code=503)
+    key = anbieter.strip().lower()
+    if not key:
+        return {"report": agb_sammler.uebersicht(daten), "anbieter": {k: a["name"] for k, a in daten["anbieter"].items()},
+                "geprueft": daten.get("geprueft")}
+    try:
+        return {"report": agb_sammler.bericht(daten, key, einzahlung, rtp, einsatz), "daten": daten["anbieter"][key],
+                "geprueft": daten.get("geprueft")}
+    except KeyError:
+        return JSONResponse({"error": "Unbekannter Anbieter."}, status_code=404)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=422)
+
+
+@app.get("/api/profil")
+async def api_profil(q: str = Query("", max_length=400)):
+    """Ruhiges Risikoprofil: ?q=budget=100 einsatz=1 rtp=96 vola=mittel minuten=60 check=0,1,0,0,2,0"""
+    try:
+        e = profil_eingabe(q)
+        p = await asyncio.to_thread(profil_berechne, e)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=422)
+    return {
+        "report": formatiere_profil(p, e),
+        "stufe": p.stufe,
+        "score": p.score,
+        "verlust_pro_stunde": p.verlust_pro_stunde,
+        "verlust_pro_monat": p.verlust_pro_monat,
+        "puffer_einsaetze": p.puffer_einsaetze,
+        "risk_of_ruin_sitzung": p.sitzung.risk_of_ruin if p.sitzung else None,
+        "empf_max_einsatz": p.empf_max_einsatz,
+        "empf_sitzung_minuten": p.empf_sitzung_minuten,
+        "hinweise": p.hinweise,
     }
 
 

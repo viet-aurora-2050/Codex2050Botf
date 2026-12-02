@@ -76,10 +76,14 @@ Erwartungswert negativ – dann Bonus löschen und Echtgeld sichern.
 |--------|----------|
 | `/bonus <parameter>` | Bonus transparent durchrechnen |
 | `/analyse <AGB-Text>` | Bonus-AGB per KI auf versteckte Haken prüfen (DEEPSEEK_API_KEY nötig) |
+| `/profil <werte>` | ruhiges Risikoprofil: Verlust/Stunde, Puffer, Faustregeln + Selbst-Check (`check=0,1,0,0,2,0`) |
+| `/agb [anbieter] [einzahlung=50 rtp=95 einsatz=1]` | AGB-Datenbank: Befund je Anbieter aus öffentlichen Seiten, optional mit eigener Einzahlung durchgerechnet |
+| `/scan <AGB-Text> [einzahlung=50 rtp=0.96 einsatz=1]` | AGB offline (ohne KI) einlesen und mit der Rechen-Engine durchrechnen |
 | `/frage <Text>` | freie Frage an den Analytiker |
 | `/status` · `/help` | Status / Hilfe |
 
-Freitext mit `=` (z. B. `bonus=100 faktor=30`) wird automatisch als Berechnung erkannt.
+Freitext mit `=` (z. B. `bonus=100 faktor=30`) wird automatisch als Berechnung erkannt; ein eingefügter
+Bonus-Text mit Umsatzbezug wird automatisch wie `/scan` behandelt.
 
 ## Web-API
 
@@ -88,6 +92,60 @@ curl -X POST localhost:8080/api/analyse \
   -H "Content-Type: application/json" \
   -d '{"input":"einzahlung=100 bonus=100% faktor=30 basis=db rtp=0.96 zeit=3 einsatz=1"}'
 ```
+
+### AGB-Scanner (`analyzer/scan.py`) – offline, ohne KI
+
+Liest eingefügte Bonusbedingungen satzweise ein (Umsatzfaktor, Bonus-%, Deckel, Frist, Max-Einsatz,
+Gewinn-Cap, Mindesteinzahlung, Umsatzbasis) und füttert damit die **unveränderte** Engine `analyzer/bonus.py`.
+
+```bash
+python -m analyzer.scan "Bonus 100 % bis 200 €. Umsatz 35x innerhalb von 30 Tagen." einzahlung=50
+curl -X POST localhost:8080/api/scan -H "Content-Type: application/json" \
+  -d '{"text":"Bonus 100 % bis 200 €. Umsatz 35x in 30 Tagen.","einzahlung":50}'
+```
+
+Ehrlichkeitsregeln: Jeder Fund trägt seinen **Textbeleg**; was nicht im Text steht (RTP, Einsatz, ggf.
+Einzahlung), wird als **Annahme** getrennt ausgewiesen, nie erfunden. Bei Widersprüchen gilt der für dich
+**ungünstigere** Wert plus Hinweis. Ohne erkennbaren Bonus wird nicht gerechnet. Ein Regex-Scanner kann
+Formulierungen missverstehen – die Belege am Original prüfen. Keine Spin-Vorhersage, keine Rechtsberatung.
+
+### AGB-Datenbank (`datenbank/agb_sammler.py` → `docs/agb.json`)
+
+Täglich (GitHub Actions, 05:37 UTC) liest der Sammler öffentlich erreichbare Bonus-/AGB-Seiten, wertet sie mit dem
+Scanner aus und speichert Kennzahlen, **kurze Belege**, Quelle, Abrufdatum und einen Hash (nicht den Volltext).
+Beim Willkommensbonus wird der Detail-Abschnitt gescannt und mit 10/50/100 € Einzahlung durchgerechnet; in allgemeinen
+AGB stehen einzelne **Fundstellen** (kein zusammengefasster Wert). Ändert sich der relevante Text, wird `geaendert`
+gesetzt (AGB-Änderungsmonitor). Zugriff: App-Tab **AGB-SCAN** (Anbieter wählen, mit eigener Einzahlung rechnen),
+Bot `/agb`, `GET /api/agb?anbieter=jackpotpirat&einzahlung=50`.
+
+Spielregeln des Sammlers: nur https und der konfigurierte Host, `robots.txt` wird beachtet, identifizierbarer User-Agent,
+Größen-/Zeitlimit, 1 s Pause. Seiten mit 403, Geo-Sperre oder JavaScript-Hülle werden als **nicht lesbar** ausgewiesen,
+nicht umgangen; bei Ausfall bleibt der letzte Befund erhalten. Neue Anbieter: Eintrag in `KONFIG` mit einer geprüften,
+öffentlichen URL (keine Adressen raten).
+
+### Im Browser: AGB-SCAN, SO GEHT'S, gemerkte Eingaben
+
+`docs/index.html` enthält den AGB-Scanner auch als Tab **AGB-SCAN** (JavaScript-Port von `analyzer/scan.py` und der Engine,
+offline, Text bleibt auf dem Gerät). `tests/test_agb_js.py` lädt den Port mit Node und vergleicht Funde, Annahmen,
+Hinweise und Kennzahlen mit der Python-Version. Der Tab **SO GEHT'S** erklärt die Bedienung. Zahlen, Antworten, der Scan-Text
+und der zuletzt geöffnete Tab werden nur in `localStorage` des Browsers gemerkt (löschbar im Tab SO GEHT'S).
+
+### Persönliches Risikoprofil (`risiko/profil.py`) + Ruhiger Modus
+
+Aus deinen eigenen Angaben (Budget, Einsatz, RTP, Spins/Stunde, Stunden/Woche, Sitzungslänge) rechnet das Profil
+den erwarteten Verlust pro Stunde/Woche/Monat, den Puffer in Einsätzen und – über die unveränderte Monte-Carlo-Engine –
+den Risk of Ruin einer Sitzung mit 95%-Konfidenzintervall. Ein **Selbst-Check** (6 Fragen, 0–3) beschreibt Muster wie
+Verlustjagd oder den Fehlschluss „Gewinn ist fällig“ und passt nur die **empfohlenen Grenzen** an (kleinerer
+Einsatzanteil, kürzere Sitzung). Die Wahrscheinlichkeiten des Spiels ändert er nie.
+
+```bash
+/profil budget=100 einsatz=2 rtp=96 vola=hoch minuten=90 check=1,2,1,2,0,0      # Bot
+curl 'localhost:8080/api/profil?q=budget=100%20einsatz=2%20check=1,2,1,2,0,0'   # Web-API
+```
+
+In der App gibt es dafür den Tab **PROFIL**. Der Knopf **Ruhiger Modus** schaltet VHS-Rauschen, Boot-Sequenz, Uhr-Ticker
+und Animationen ab (gleiche Mathematik, gleicher Inhalt; wird lokal gemerkt und folgt bei Bedarf `prefers-reduced-motion`).
+Grenzen: kein klinisches Screening, keine Diagnose, Grenzwerte sind Faustregeln zur Selbstkontrolle, keine Messwerte.
 
 ## ∆1 // Sanchos Spielplatz (Lore-Modul, Dunkelblau 2050)
 
@@ -147,27 +205,50 @@ Monte-Carlo-Risiko). Die Matrix ist nach wirtschaftlichem Nachteil sortiert.
 Die früheren separaten Tabs **RECHNER** und **ANALYSE** wurden entfernt – ihre
 Berechnung steckt vollständig im Tab **SPIELE**.
 
-### Tägliche Aktualisierung aus öffentlichen Quellen (v2)
+### Öffentlicher Spiele-Katalog (v3, Aggregator)
 
-`docs/games.json` ist **nicht** mehr eine handgepflegte Fixliste, sondern wird
-vom Modul `datenbank/` erzeugt und per GitHub-Action
-(`.github/workflows/update-games.yml`) **täglich** neu gebaut:
+`docs/games.json` ist ein **generierter Snapshot/Cache** eines öffentlichen
+Katalogs. Das Modul `datenbank/` bildet eine skalierbare Pipeline
+(→ [`datenbank/README.md`](datenbank/README.md)):
 
-```bash
-python -m datenbank            # schreibt docs/games.json (Stand + generiert + Quellen)
-python -m datenbank --dry-run  # nur Vorschau
+```
+öffentliche Quellen → Source-Adapter → Validation → Normalization
+→ Deduplication → Katalog → Freshness/Source-Health → docs/games.json → Frontend
 ```
 
-- **Basissatz** = öffentlich veröffentlichte Studio-RTPs (garantiert vorhanden).
-- **Zusätzliche öffentliche JSON-Feeds** lassen sich über die Repo-Variable
-  `GAMES_SOURCES` (kommagetrennte URLs) einhängen. Der Job läuft serverseitig,
-  daher keine CORS-Schranke; Feeds werden validiert (RTP-Plausibilität 0.80–1.00,
-  Pflichtfelder), normalisiert (Prozent/Bruch, Feld-Aliase) und dedupliziert.
-- Jeder Eintrag trägt seine **Quelle**; die App zeigt **Stand/Alter** an und warnt,
-  wenn die Datei zu alt ist. Der Workflow committet nur bei echter Inhaltsänderung.
+```bash
+python -m datenbank                       # schreibt docs/games.json (Schema 3.0)
+python -m datenbank --dry-run             # nur Vorschau
+python -m datenbank --alternativen "Name" # ähnliche Spiele (Metadaten)
+```
+
+- **Basissatz** = öffentlich veröffentlichte Studio-RTPs (garantierter Fallback).
+- **Mehrere öffentliche JSON-Feeds** via Repo-Variable `GAMES_SOURCES`
+  (kommagetrennte URLs; `GAMES_TIMEOUT`, `GAMES_MAX_ITEMS` als Regler). Der Job
+  läuft serverseitig → keine CORS-Schranke. Feeds werden **validiert**
+  (RTP-Plausibilität 0.80–1.00; RTP als `0.965`/`96.5`/`"96.5%"`), **normalisiert**
+  (Feld-Aliase `title/provider/volatility/max_win/…`) und **dedupliziert**
+  (`game_id`, sonst Anbieter+Name+`variant` — RTP-Versionen bleiben getrennt).
+- **Source-Health:** jede Quelle bekommt in `source_status` einen Zustand
+  (`online`/`offline`, `fetched_at`, `records_received`, `error`). Ein Ausfall
+  zerstört den Katalog **nicht** — der Basissatz bleibt. App und MOBILE-Tab zeigen
+  die Quellen-Health.
+- **Provenance:** jeder externe Datensatz behält `quelle`, `source_type`,
+  `status`, `last_seen` (und `source_url`/`variant`/`game_id`, wenn geliefert).
+- **`reported_recent_win`** (falls eine Quelle öffentlich gemeldete Wins liefert)
+  ist als **Beobachtung** gekennzeichnet — kein Beweis, **keine** Next-Spin-Aussage.
+- **Ähnliche Spiele** (Phase 11): transparente Metadaten-Suche (Provider, RTP-Bereich,
+  Vola, Einsätze) als On-Demand-Abfrage (`datenbank/alternativen.py` + im Frontend),
+  **nicht** als vorberechneter N×N-Block — so skaliert der Katalog auf tausende Spiele.
+- **Workflow:** testet zuerst, validiert das JSON, committet **nur** bei echter
+  Datenänderung (Zeitstempel/Source-Health allein → kein Commit),
+  Least-Privilege (`contents: write`), Timeout.
 
 Ehrlich bleibt: **keine Anbieter-API, kein Live-Casino-Feed, keine Vorhersage.**
-RTPs variieren je Version/Betreiber – immer gegen die offizielle Spielinfo prüfen.
+RTP ist eine langfristige theoretische Kennzahl und variiert je
+Operator/Jurisdiktion/Version – immer gegen die offizielle Spielinfo prüfen.
+Fehlt eine vertrauenswürdige öffentliche Quelle, wird **keine erfunden** — nur
+das Adapter-Interface dokumentiert (`prompts/AI_SOURCE_EXPANSION_PROMPT.md`).
 
 ## ∆1 // VHS + Boot (Effekt-Layer)
 
@@ -388,14 +469,20 @@ NODE_PATH=$(npm root -g) node scripts/browser_check.js   # echte Seiten in Chrom
 (inkl. Browser-Test und `pip-audit`). Hinweis: Eine frühere Bereinigung ließ `web/dashboard.py` unbemerkt auf gelöschte
 Module zeigen – deshalb importieren die Tests Dashboard, Bot und RPC jetzt wirklich.
 
+### Mini-Repo-ZIP
+
+`python scripts/build_mini_repo.py [ordner]` baut `KI_Taktik_GitHub_Repo_v2.zip` (Scanner, Risikoprofil, Tests, CI,
+abhängigkeitsfrei) direkt aus diesem Repo. Vorlagen liegen in `scripts/mini_repo/`. Die CI baut die ZIP bei jedem Lauf
+und hängt sie als Artefakt „KI_Taktik_GitHub_Repo_v2“ an (14 Tage).
+
 ## Projektstruktur
 
 ```
-analyzer/     Rechen-Engine (bonus.py), Parser, System-Prompt, CLI
+analyzer/     Rechen-Engine (bonus.py), Parser, System-Prompt, CLI, AGB-Scanner (scan.py)
 sancho/       ∆1-Lore-Modul „Sanchos Spielplatz" (Rhythmus-Mythos + Wahrheit)
 aktvier/      ∆1-AKT 4 „Das Signal" – Finale + Ebene-2-Rätsel; zeit.py = stündlich rotierender ZEIT-CODE
-datenbank/    Tägliche Erzeugung von docs/games.json (Basissatz + öffentliche Feeds, validiert)
-risiko/       Personal-Risiko-Analyse (Monte-Carlo: EV, Risk of Ruin) aus öffentlichen Fakten
+datenbank/    Öffentlicher Spiele-Katalog v3: Adapter/Validation/Dedup/Source-Health + alternativen.py (siehe datenbank/README.md)
+risiko/       Personal-Risiko-Analyse (Monte-Carlo: EV, Risk of Ruin) + ruhiges Risikoprofil (profil.py)
 melde/        Melde-Assistent (Mathematik + Beschwerde/Anzeige an die GGL, für jeden Anbieter)
 gewinner/     Dokumentierte Advantage-Play-Fälle (mit Mathematik gewonnen, dann verbannt)
 bot/          Telegram-Bot (CasinoBonusBot) + zugriff.py (Allowlist, Rate-Limit)

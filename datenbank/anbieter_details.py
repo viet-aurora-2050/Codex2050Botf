@@ -40,12 +40,14 @@ JP_HOME = "https://www.jackpotpiraten.de/"
 
 # Dokumentierte Erreichbarkeit der übrigen Betreiberseiten (manuelle Prüfung, kein täglicher Abruf).
 BETREIBERSEITE_HINWEIS = {
-    "geprueft": "2026-10-07",
+    "geprueft": "2026-12-02",
     "tipico": "games.tipico.de lieferte eine „No Service\"-Seite (Geo-Sperre) – keine lesbaren Inhalte.",
     "betano": "betano.de antwortete mit HTTP 403 (Schutzseite) – nicht lesbar.",
     "n1": "n1casino.com antwortete mit HTTP 403 (Bot-Schutz) – nicht lesbar.",
     "stargames": "stargames.de liefert nur eine JavaScript-Hülle ohne lesbare Inhalte; "
                  "private Schnittstellen werden nicht erraten.",
+    "stake": "stake.com, stake.bet und stake.eu antworteten mit HTTP 403 (Schutzseite) – nicht lesbar, nicht umgangen. "
+             "Betreiber und Lizenz sind hier nicht belegt; massgeblich ist nur der Abgleich mit der GGL-Whitelist.",
     "folge": "Limits/Studios aus der Betreiberseite für diese Anbieter nicht übernommen.",
 }
 

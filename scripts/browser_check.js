@@ -50,7 +50,7 @@ const pruefe = (ok, text) => { console.log((ok ? 'OK     ' : 'FEHLER ') + text);
     const sichtbar = await p.$$eval('section.on', ss => ss.map(s => s.id));
     if (sel.length !== 1 || sel[0] !== t || sichtbar.length !== 1 || sichtbar[0] !== t) konsistent = false;
   }
-  pruefe(tabs.length === 8 && konsistent, `Tabs (${tabs.length}): genau einer aktiv, aria-selected passt`);
+  pruefe(tabs.length === 11 && konsistent, `Tabs (${tabs.length}): genau einer aktiv, aria-selected passt`);
   await p.click('nav button[data-t="spiele"]');
   pruefe(await p.evaluate(() => [...document.querySelectorAll('input,select,textarea')].every(i => i.labels && i.labels.length)), 'alle Formularfelder haben ein Label');
 
@@ -68,6 +68,53 @@ const pruefe = (ok, text) => { console.log((ok ? 'OK     ' : 'FEHLER ') + text);
   pruefe(a === b, 'Simulation ist reproduzierbar (gleiche Eingaben, gleiches Ergebnis)');
   pruefe(/95%-KI/.test(a) && a.includes('ANNAHMEN') && a.includes('✓ stimmt überein'), 'Ausgabe: Konfidenzintervalle, Annahmen & Grenzen, Modell-Check bestanden');
   pruefe(p.probleme.length === 0, 'Haupt-App: keine Fehler während der Bedienung');
+
+  // 2b) PROFIL: rechnet, Selbst-Check beeinflusst nur die Faustregeln; ruhiger Modus schaltet Reize ab und bleibt gespeichert
+  await p.click('nav button[data-t="profil"]');
+  await p.evaluate(() => { pf_einsatz.value = '2'; pf_q1.value = '3'; pf_q3.value = '3'; });
+  await p.click('#profil button.go');
+  const pf = await p.textContent('#pf_out');
+  pruefe(pf.includes('40.00 EUR pro Stunde') && pf.includes('Stufe erhöht') && pf.includes('„Gewinn ist fällig“ gibt es nicht'), 'PROFIL: Erwartungsverlust, Stufe und Aufklärung stimmen');
+  await p.click('#ruhigbtn');
+  pruefe(await p.evaluate(() => document.body.classList.contains('ruhig') && getComputedStyle(document.getElementById('d1-vhs')).display === 'none'), 'Ruhiger Modus: VHS-Rauschen aus');
+  await p.reload({ waitUntil: 'networkidle' });
+  pruefe(await p.evaluate(() => document.body.classList.contains('ruhig') && !document.getElementById('boot')), 'Ruhiger Modus bleibt nach Neuladen aktiv, ohne Boot-Sequenz');
+  await p.click('#ruhigbtn');
+
+  // 2c) AGB-SCAN in der Seite, Anleitung, Eingaben bleiben nach Neuladen erhalten
+  await p.click('nav button[data-t="agb"]');
+  await p.fill('#agb_text', 'Bonus 100 % bis 200 €. Mindesteinzahlung 20 €. Umsatz 35x (Bonusbetrag + Einzahlung) innerhalb von 30 Tagen. Max. Einsatz 5 €. Maximaler Gewinn 500 €.');
+  await p.fill('#agb_einz', '50');
+  await p.click('#agb_go');
+  const agb = await p.textContent('#agb_out');
+  pruefe(agb.includes('Umsatzfaktor: 35x') && agb.includes('„Bonus 100 % bis 200 €.“') && agb.includes('ANNAHMEN') && agb.includes('Mindestumsatz:       3500.00'), 'AGB-SCAN: Funde mit Beleg, Annahmen getrennt, Mindestumsatz (50 + 50) x 35 = 3500');
+  await p.fill('#agb_text', '9'.repeat(20000));
+  const t0 = Date.now(); await p.click('#agb_go');
+  pruefe(Date.now() - t0 < 2000 && (await p.textContent('#agb_out')).startsWith('❌'), 'AGB-SCAN: 20.000 Ziffern blockieren nicht und werden sauber abgelehnt');
+  await p.fill('#agb_text', 'Das Wetter ist schön.'); await p.click('#agb_go');
+  pruefe((await p.textContent('#agb_out')).startsWith('❌'), 'AGB-SCAN: ohne Bonus wird nicht gerechnet');
+  // AGB-Datenbank (docs/agb.json): Anbieter, Belege, Quelle, Rechnung mit eigener Einzahlung
+  await p.click('nav button[data-t="agb"]');
+  await p.waitForFunction(() => document.getElementById('agbdb_anb').options.length > 0);
+  await p.selectOption('#agbdb_anb', 'jackpotpirat');
+  const karte = await p.textContent('#agbdb_card');
+  pruefe(karte.includes('Umsatzfaktor') && karte.includes('„') && karte.includes('jackpotpiraten.de') && karte.includes('Original prüfen'), 'AGB-Datenbank: Funde mit Beleg, Quelle und Hinweis sichtbar');
+  pruefe(await p.evaluate(() => !document.getElementById('agbdb_rechnen').hidden), 'AGB-Datenbank: Rechnen-Knopf erscheint bei berechenbarem Bonus');
+  await p.fill('#agb_text', ''); await p.fill('#agb_einz', '50'); await p.click('#agbdb_rechnen');
+  const dbr = await p.textContent('#agb_out');
+  pruefe(dbr.includes('Quelle: https://www.jackpotpiraten.de/bonus') && dbr.includes('Mindestumsatz:       2000.00') && !dbr.includes('Einzahlung nicht angegeben'), 'AGB-Datenbank: Bonus mit eigener Einzahlung gerechnet (50 € x 40 = 2000 €)');
+  await p.selectOption('#agbdb_anb', 'betano');
+  pruefe((await p.textContent('#agbdb_card')).includes('nicht lesbar') && (await p.textContent('#agbdb_card')).includes('nicht umgangen'), 'AGB-Datenbank: gesperrte Seiten werden ehrlich als nicht lesbar gezeigt');
+  await p.fill('#agb_einz', '');
+  await p.click('nav button[data-t="hilfe"]');
+  pruefe((await p.textContent('#hilfe')).includes('Spin-Vorhersage'), 'SO GEHT\'S: Anleitung sichtbar');
+  await p.click('nav button[data-t="agb"]'); await p.fill('#agb_einz', '77');
+  await p.reload({ waitUntil: 'networkidle' });
+  pruefe(await p.evaluate(() => document.getElementById('agb_einz').value === '77' && document.getElementById('agb').classList.contains('on')), 'Eingaben und zuletzt geöffneter Tab bleiben nach Neuladen erhalten');
+  await p.click('nav button[data-t="hilfe"]'); await p.click('#hilfe button.go');
+  pruefe(await p.evaluate(() => document.getElementById('agb_einz').value === '' && !localStorage.getItem('codex_eingaben')), 'Gespeicherte Eingaben lassen sich löschen');
+  await p.click('nav button[data-t="spiele"]');
+  pruefe(p.probleme.length === 0, 'AGB-SCAN/Anleitung/Speicher: keine Fehler');
 
   // 3) Sancho bleibt funktionsfähig (unverändert, nur mitgetestet)
   const s = await seite(); await oeffne(s, 'sancho.html');
