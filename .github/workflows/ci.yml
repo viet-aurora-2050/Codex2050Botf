@@ -57,7 +57,7 @@ jobs:
 
   browser:
     name: Browser (echte Seiten in Chromium)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04          # ubuntu-latest ist inzwischen 26.04: Playwright 1.56.1 unterstuetzt es nicht
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
