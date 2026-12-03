@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "abgerufen": "2026-12-02",
+  "abgerufen": "2026-12-03",
   "_hinweis": "Anbieter-Profile aus oeffentlich abrufbaren Primaerquellen (GGL-Whitelist, Betreiberseite). Stand = Abrufdatum; Angaben koennen sich aendern - vor Entscheidungen erneut pruefen. Keine Vorhersage, keine Anbieter-API.",
   "anbieter": {
     "jackpotpirat": {
@@ -90,7 +90,7 @@
         }
       ],
       "whitelist": {
-        "abgerufen": "2026-12-02T04:22:49Z",
+        "abgerufen": "2026-12-03T04:49:18Z",
         "gefunden": true,
         "eintraege": [
           {
@@ -146,7 +146,7 @@
         }
       ],
       "whitelist": {
-        "abgerufen": "2026-12-02T04:22:49Z",
+        "abgerufen": "2026-12-03T04:49:18Z",
         "gefunden": true,
         "eintraege": [
           {
@@ -200,7 +200,7 @@
         }
       ],
       "whitelist": {
-        "abgerufen": "2026-12-02T04:22:49Z",
+        "abgerufen": "2026-12-03T04:49:18Z",
         "gefunden": true,
         "eintraege": [
           {
@@ -233,7 +233,7 @@
         }
       ],
       "whitelist": {
-        "abgerufen": "2026-12-02T04:22:49Z",
+        "abgerufen": "2026-12-03T04:49:18Z",
         "gefunden": false,
         "eintraege": [],
         "hinweis": "Kein Eintrag in der GGL-Whitelist gefunden (Stand Abruf) – keine deutsche Erlaubnis bekannt. Keine juristische Bewertung; selbst pruefen."
@@ -250,7 +250,7 @@
         }
       ],
       "whitelist": {
-        "abgerufen": "2026-12-02T04:22:49Z",
+        "abgerufen": "2026-12-03T04:49:18Z",
         "gefunden": true,
         "eintraege": [
           {
@@ -281,7 +281,7 @@
         }
       ],
       "whitelist": {
-        "abgerufen": "2026-12-02T04:22:49Z",
+        "abgerufen": "2026-12-03T04:49:18Z",
         "gefunden": false,
         "eintraege": [],
         "hinweis": "Kein Eintrag in der GGL-Whitelist gefunden (Stand Abruf) – keine deutsche Erlaubnis bekannt. Keine juristische Bewertung; selbst pruefen."
@@ -290,7 +290,7 @@
   },
   "whitelist_quelle": "https://www.gluecksspiel-behoerde.de/de/whitelist",
   "betreiberseiten_hinweis": {
-    "geprueft": "2026-10-07",
+    "geprueft": "2026-12-02",
     "tipico": "games.tipico.de lieferte eine „No Service\"-Seite (Geo-Sperre) – keine lesbaren Inhalte.",
     "betano": "betano.de antwortete mit HTTP 403 (Schutzseite) – nicht lesbar.",
     "n1": "n1casino.com antwortete mit HTTP 403 (Bot-Schutz) – nicht lesbar.",
@@ -309,7 +309,7 @@
     "cooldown_nach_min": 60,
     "cooldown_pause_min": 5,
     "autoplay_verboten": true,
-    "abgerufen": "2026-12-02T04:22:52Z",
+    "abgerufen": "2026-12-03T04:49:20Z",
     "gilt_fuer": "Inhaber einer deutschen Erlaubnis für virtuelle Automatenspiele (GlüStV 2021, GGL) – gesetzlicher Rahmen, nicht anbieterspezifisch",
     "fehlend": [],
     "quellen": [
